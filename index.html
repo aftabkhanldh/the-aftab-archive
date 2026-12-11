@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0806">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="The Aftab Archive — Personal Knowledge & Intellectual Legacy. Exploring existence, cosmology, quantum physics, neuroscience, agnosticism, and AI.">
+  <title>The Aftab Archive — A Mind. A Universe.</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ==================== CINEMATIC BIG BANG -> EARTH INTRO ==================== -->
+<div class="intro-overlay" id="introOverlay" aria-hidden="true">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro-copy" id="introCopy">
+    <p class="intro-kicker">FROM SINGULARITY TO CONSCIOUSNESS</p>
+    <h2 class="intro-title">THE AFTAB ARCHIVE</h2>
+    <p class="intro-sub">A Mind · A Universe · An Everlasting Archive</p>
+  </div>
+  <button class="intro-skip" id="introSkip" type="button">Enter Archive ↗</button>
+</div>
+
+<!-- ==================== LIVE DEEP UNIVERSE CANVAS ==================== -->
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<!-- ==================== FLOATING TOAST (GALAXY BATTERY SAVER ETC.) ==================== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ==================== TOP HEADER (PUBLIC — ZERO ADMIN BUTTONS) ==================== -->
+<header class="top">
+  <a class="brand" href="#home" data-go="home" aria-label="The Aftab Archive Home">
+    <span class="brand-emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="38" height="38">
+        <defs>
+          <radialGradient id="akOrb" cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#f3c78e"/>
+            <stop offset="58%" stop-color="#c8743a"/>
+            <stop offset="100%" stop-color="#3f1b08"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="30" fill="url(#akOrb)" stroke="#f3c78e" stroke-opacity="0.55" stroke-width="1.4"/>
+        <!-- Open Book Base -->
+        <path d="M15 41 Q23.5 37 32 41.5 Q40.5 37 49 41 L47.5 47.5 Q40 43.8 32 47.5 Q24 43.8 16.5 47.5 Z" fill="#170d06" opacity="0.92"/>
+        <path d="M32 41.5 L32 47.5" stroke="#f3c78e" stroke-width="1" opacity="0.6"/>
+        <!-- AK Monogram -->
+        <text x="32" y="34" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="18.5" letter-spacing="0.5" fill="#170d06">AK</text>
+        <circle cx="32" cy="11" r="1.6" fill="#170d06"/>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <strong>The Aftab Archive</strong>
+      <small>INTELLECTUAL LEGACY</small>
+    </span>
+  </a>
+
+  <nav class="desk" id="deskNav" aria-label="Main Navigation"></nav>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="galaxyToggleBtn" type="button" title="Toggle Live Galaxy (Battery Saver)" aria-label="Toggle Live Galaxy">✦</button>
+    <button class="icon-btn" data-go="about" type="button" title="About Aftab Khan" aria-label="About Aftab Khan">AK</button>
+  </div>
+</header>
+
+<!-- ==================== MAIN SPA VIEWS ==================== -->
+<main id="appMain">
+
+  <!-- 01. HOME -->
+  <section class="view on" id="home">
+    <div class="hero">
+      <div class="hero-badge"><span class="pulse-dot"></span> PERSONAL KNOWLEDGE &amp; INTELLECTUAL LEGACY</div>
+      <p class="hint" id="heroQuestion">Big Bang se pehle kya tha, ya "pehle" ka matlab hi nahi?</p>
+      <h1 class="hero-hi">
+        एक दिमाग़।<br>
+        एक ब्रह्मांड।
+        <i>Ek kabhi na khatam hone wali khoj.</i>
+      </h1>
+      <p class="lead">
+        Quantum physics, singularity, agnostic inquiry, philosophy aur insaani dimaag ke sawaal —
+        likhe, bole aur archive kiye hue. Ek zinda kitaab jo aage bhi seekhne walon ke kaam aaye.
+      </p>
+      <div class="quote-inline">
+        “Main jawab dene nahi aaya. Main sawaal poochhne aaya hoon — kyunki
+        <span>sawaal hi ek zinda dimaag ka sabse imaandaar saboot hai.</span>”
+      </div>
+      <div class="row hero-cta">
+        <button class="btn pri" data-go="library" type="button">Explore Library ↗</button>
+        <button class="btn" data-go="ai" type="button">Ask Aftab AI ✳</button>
+        <button class="btn ghost" id="replayIntroBtn" type="button">✦ Cosmic Intro</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2 class="sh">Knowledge Domains</h2>
+      <button class="text-link" data-go="library" type="button">All 8 Domains →</button>
+    </div>
+    <div class="chips scroll" id="homeCats"></div>
+
+    <div class="section-head">
+      <h2 class="sh">Universal Questions <small>— Core Essays</small></h2>
+      <button class="text-link" data-go="library" type="button">Open Library →</button>
+    </div>
+    <div class="list" id="homeUniversal"></div>
+
+    <div class="card manifesto-card">
+      <span class="kicker">EXISTENTIAL NOTE</span>
+      <p class="manifesto-quote">
+        “Nihilism ka matlab yeh nahi ki zindagi bekaar hai — matlab yeh hai ki upar se koi script thopi nahi gayi.
+        <em>Matlab dhoondhna band karo, matlab banana shuru karo.</em>”
+      </p>
+      <div class="manifesto-foot">
+        <span>— Aftab Khan</span>
+        <span>EXPLORE · QUESTION · UNDERSTAND · PRESERVE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. KNOWLEDGE LIBRARY -->
+  <section class="view" id="library">
+    <div class="page-head">
+      <div>
+        <span class="kicker">01 / DIGITAL ARCHIVE</span>
+        <h2 class="pg">Knowledge Library</h2>
+      </div>
+      <div class="seg compact" id="libTabs">
+        <button class="on" data-ltab="essays" type="button">Essays</button>
+        <button data-ltab="books" type="button">Books &amp; Credits</button>
+        <button data-ltab="saved" type="button">Saved</button>
+      </div>
+    </div>
+
+    <div id="libEssaysPanel">
+      <input class="search" id="search" type="search" placeholder="Search — God, Big Bang, Nihilism, Free Will, Quantum…" aria-label="Search library">
+      <div class="chips scroll" id="cats"></div>
+      <div class="chips scroll" id="stats"></div>
+      <div class="list" id="libList"></div>
+    </div>
+
+    <div id="libBooksPanel" hidden>
+      <p class="lead" style="margin-bottom:14px">
+        In books, scientists aur philosophers ne meri thinking aur is archive ki buniyad ko shape kiya hai.
+        Har essay mein inka proper intellectual credit diya gaya hai.
+      </p>
+      <div class="books-grid" id="booksGrid"></div>
+    </div>
+
+    <div id="libSavedPanel" hidden>
+      <div class="list" id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- 03. VISUAL ARCHIVE (36 COSMIC, PHILOSOPHY, GOD & NEUROSCIENCE CARDS) -->
+  <section class="view" id="gallery">
+    <div class="page-head">
+      <div>
+        <span class="kicker">02 / VISUAL ARCHIVE</span>
+        <h2 class="pg">Cosmos, Mind &amp; Existence</h2>
+      </div>
+      <span class="mono gallery-count" id="galleryCount">36 Artifacts</span>
+    </div>
+    <p class="lead">
+      Deep space singularities, quantum paradoxes, God &amp; existential philosophy, aur human neuroscience ke curated visual artifacts.
+      Kisi bhi card par tap karke high-focus cosmic viewer kholo.
+    </p>
+    <input class="search" id="gallerySearch" type="search" placeholder="Filter artifacts — Black Hole, Sisyphus, Neurons, Entanglement, God…" aria-label="Search visual archive">
+    <div class="chips scroll" id="galleryFilters"></div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- 04. THE VOICE (PUBLISHED RECORDINGS + TRANSCRIPTS ONLY) -->
+  <section class="view" id="voice">
+    <div class="page-head">
+      <div>
+        <span class="kicker">03 / SPOKEN REFLECTIONS</span>
+        <h2 class="pg">The Voice</h2>
+      </div>
+    </div>
+    <p class="lead">
+      Spoken essays, late-night reflections aur recorded discussions — kyunki har khayal sirf kagaz par nahi, awaaz mein bhi zinda rehta hai.
+    </p>
+
+    <div class="card voice-player">
+      <div class="voice-meta-top">
+        <span class="kicker" id="vCategory">PHILOSOPHY &amp; EXISTENCE</span>
+        <span class="mono" id="vDuration">04:18</span>
+      </div>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <h3 class="voice-title" id="vTitle">The Questions We Inherit</h3>
+      <p class="voice-desc" id="vDesc">Aftab Khan · Recorded Reflection</p>
+
+      <div class="voice-controls">
+        <button class="play-btn" id="vPlayBtn" type="button" aria-label="Play or Pause">▶</button>
+        <div class="v-progress-wrap" id="vProgressWrap">
+          <div class="v-progress-bar" id="vProgressBar"></div>
+        </div>
+        <button class="chip" id="vSpeedBtn" type="button">1.0×</button>
+      </div>
+
+      <audio id="aud" preload="metadata"></audio>
+      <video id="vid" controls playsinline hidden class="voice-video"></video>
+
+      <details class="transcript-box" open>
+        <summary>Read Spoken Transcript</summary>
+        <div class="transcript-body" id="vTranscript"></div>
+      </details>
+    </div>
+
+    <h3 class="sh">All Episodes</h3>
+    <div class="list" id="voiceEpisodes"></div>
+  </section>
+
+  <!-- 05. AFTAB AI -->
+  <section class="view" id="ai">
+    <div class="page-head">
+      <div>
+        <span class="kicker">04 / DUAL-LAYER ARCHIVE INTELLIGENCE</span>
+        <h2 class="pg">Aftab AI</h2>
+      </div>
+    </div>
+
+    <div class="seg" id="aiModes">
+      <button class="on" data-m="k" type="button">Explore Knowledge</button>
+      <button data-m="a" type="button">Explore Aftab's Mind</button>
+    </div>
+    <p class="mode-note" id="aiModeNote">
+      <strong>Explore Knowledge:</strong> Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar.
+    </p>
+
+    <div class="card chat-shell">
+      <div class="chat" id="chatBox">
+        <div class="bub ai">
+          <span class="kicker" style="display:block;margin-bottom:6px">ARCHIVE INTELLIGENCE · ONLINE</span>
+          Brahmaand 13.8 arab saal se khamosh hai — par sawaal poochhna kabhi band nahi hua.
+          <strong>Quantum reality, Ishwar ka wajood, consciousness, ya Aftab ke documented khayal</strong> — aaj kis raaz ko kholna hai?
+        </div>
+      </div>
+
+      <div class="chips scroll" id="aiSuggestions"></div>
+
+      <form class="send" id="chatForm">
+        <input id="chatIn" placeholder="Koi bhi gehra sawaal poochho (Hindi / English / Hinglish)…" autocomplete="off" aria-label="Ask Aftab AI">
+        <button type="submit" aria-label="Send question">↑</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 06. CONNECT — BUILT-IN TWO-WAY CHAT WITH AK (SUPABASE USER LOGIN READY) -->
+  <section class="view" id="connect">
+    <div class="page-head">
+      <div>
+        <span class="kicker">05 / DIRECT PRIVATE MESSAGING</span>
+        <h2 class="pg">Chat with AK</h2>
+      </div>
+    </div>
+    <p class="lead">
+      Koi sawaal, disagreement, life perspective ya idea share karna ho — apna private account sign in karo aur seedha chat karo.
+      Jab bhi Aftab reply karenge, yahin live dikh jayega.
+    </p>
+
+    <!-- Visitor Account Login / Signup Gate -->
+    <div class="card visitor-card" id="visitorGate">
+      <div class="seg compact" id="visAuthTabs" style="margin-bottom:16px">
+        <button class="on" data-vauth="login" type="button">Sign In</button>
+        <button data-vauth="signup" type="button">Create Account</button>
+      </div>
+
+      <form class="form" id="visitorAuthForm">
+        <label id="visNameWrap" hidden>Your Name
+          <input name="name" id="visName" placeholder="e.g. Aarav / Sara" autocomplete="name">
+        </label>
+        <label>Email
+          <input name="email" id="visEmail" type="email" required placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label>Password <small>(taaki sirf tum apni private chat aur AK ke replies dekh sako)</small>
+          <input name="password" id="visPass" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password">
+        </label>
+        <button class="btn pri wide" type="submit" id="visAuthBtn">Enter Private Chat →</button>
+        <p class="form-msg" id="visAuthMsg"></p>
+      </form>
+    </div>
+
+    <!-- Active Built-in Two-Way Chat Thread -->
+    <div class="card chat-shell" id="supportShell" hidden>
+      <div class="thread-head">
+        <div>
+          <strong id="threadUserLabel">Member</strong>
+          <small id="threadStatus">Private live thread with Aftab Khan</small>
+        </div>
+        <div class="row" style="gap:6px">
+          <button class="chip" id="refreshThreadBtn" type="button" title="Check Replies">↻</button>
+          <button class="chip" id="visitorLogoutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="chat" id="supportChat"></div>
+
+      <form class="send" id="supportForm">
+        <input id="supportIn" placeholder="Write your message to Aftab…" required autocomplete="off" aria-label="Message Aftab">
+        <button type="submit" aria-label="Send message">↑</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 07. ABOUT AFTAB (UPGRADED PORTRAIT & BIOGRAPHY) -->
+  <section class="view" id="about">
+    <div class="page-head">
+      <div>
+        <span class="kicker">06 / THE MIND BEHIND THE ARCHIVE</span>
+        <h2 class="pg">About Aftab Khan</h2>
+      </div>
+    </div>
+
+    <div class="card about-card">
+      <div class="about-grid">
+        <div class="photo-wrap">
+          <div class="portrait-frame">
+            <div class="portrait-ring" aria-hidden="true"></div>
+            <div class="photo-portrait" id="aboutPhoto">
+              <img src="assets/aftab.jpg" alt="Aftab Khan" onerror="this.remove()">
+              <div class="portrait-fallback">
+                <span>AK</span>
+                <small>AFTAB KHAN</small>
+              </div>
+            </div>
+          </div>
+          <span class="mono muted-tag">INDEPENDENT THINKER · ENDLESS STUDENT</span>
+        </div>
+
+        <div class="about-body">
+          <span class="kicker" style="margin-bottom:8px">BIOGRAPHY &amp; CREED</span>
+          <h3>“I break things to make them stronger.”</h3>
+          <p>
+            Main <strong>Aftab Khan</strong> hoon — ek independent thinker, skeptical observer aur endless student.
+            Mera technical safar <strong>cybersecurity, Linux, Android aur malware analysis</strong> se shuru hua,
+            jahan maine systems ko tod kar unke andar ka asli mechanism samajhna seekha.
+          </p>
+          <p>
+            Wahi first-principles curiosity mujhe <strong>agnosticism, existential philosophy, quantum physics, cosmology aur human neuroscience</strong>
+            tak le aayi. Main established beliefs ko bina sawaal kiye accept nahi karta — chahe woh technology ho, society ho ya Ishwar ka vichaar.
+          </p>
+          <p class="creed-line">
+            <em>From malware analysis to philosophical inquiry.</em><br>
+            <strong>Break. Learn. Rebuild.</strong>
+          </p>
+
+          <div class="row" style="margin-top:18px">
+            <a class="btn pri" href="https://aftabkhanldh.github.io/aftab-khan/" target="_blank" rel="noreferrer">Portfolio ↗</a>
+            <a class="btn" href="https://github.com/aftabkhanldh" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a class="btn" href="https://www.instagram.com/aftab.khan.in/" target="_blank" rel="noreferrer">Instagram ↗</a>
+            <a class="btn" href="mailto:help.24x7.ak@gmail.com">Email ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card legacy-card">
+      <span class="kicker">DIGITAL LEGACY CHARTER</span>
+      <h3 style="margin:6px 0 10px">Built to outlive its creator.</h3>
+      <p class="lead" style="margin-bottom:0">
+        Yeh archive kisi temporary algorithm ya social-media feed ke liye nahi bana. Har essay permanent structure,
+        author attribution, date history aur exportable format mein preserve hota hai —
+        taaki aane wale dashakon mein bhi jo log zindagi, vigyaan aur astitva ko samajhna chahein, woh yahan se seekh sakein.
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== MOBILE APP BOTTOM TAB BAR ==================== -->
+<nav class="tabs" id="tabs" aria-label="Mobile Navigation"></nav>
+
+<!-- ==================== ANCIENT BOOK 3D READING ROOM ==================== -->
+<div class="reader ancient" id="reader" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="rbar">
+    <button class="icon-btn" id="rClose" type="button" aria-label="Close Reading Room">✕</button>
+    <span class="rtitle" id="rTitle"></span>
+    <div class="rtools">
+      <button class="icon-btn" id="rBookmark" type="button" title="Save Bookmark" aria-label="Bookmark">☆</button>
+      <button class="icon-btn" id="fMinus" type="button" title="Smaller Font" aria-label="Decrease font">A−</button>
+      <button class="icon-btn" id="fPlus" type="button" title="Larger Font" aria-label="Increase font">A+</button>
+      <button class="icon-btn" id="rTheme" type="button" title="Switch Ancient Parchment / Dark Ink" aria-label="Toggle theme">◐</button>
+      <button class="icon-btn" id="rMode" type="button" title="Book Pages / Continuous Scroll" aria-label="Toggle scroll mode">▤</button>
+    </div>
+  </div>
+
+  <div class="stage" id="bookStage">
+    <button class="book-nav l" id="rPrev" type="button" aria-label="Previous Page">‹</button>
+    <div class="book-shell">
+      <div class="book-spine" aria-hidden="true"></div>
+      <div class="book-underpage" aria-hidden="true"></div>
+      <article class="page" id="page"></article>
+    </div>
+    <button class="book-nav r" id="rNext" type="button" aria-label="Next Page">›</button>
+  </div>
+
+  <div class="rfoot">
+    <span class="mono" id="rLabel">Page 1 / 1</span>
+    <div class="rtrack"><div class="rfill" id="rBar"></div></div>
+    <span class="mono r-credit-mini" id="rStatusBadge"></span>
+  </div>
+
+  <article class="page measure-box" id="measure" aria-hidden="true"></article>
+</div>
+
+<!-- ==================== COSMIC GALLERY LIGHTBOX ==================== -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="lightbox-card">
+    <button class="icon-btn lb-close" id="lbClose" type="button" aria-label="Close Lightbox">✕</button>
+    <div class="lb-visual" id="lbVisual"></div>
+    <div class="lb-meta">
+      <span class="kicker" id="lbCat"></span>
+      <h3 id="lbTitle"></h3>
+      <p id="lbDesc"></p>
+      <p class="lb-credit" id="lbCredit"></p>
+      <span class="mono lb-file" id="lbFile"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ORDERED SCRIPTS ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/visuals.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

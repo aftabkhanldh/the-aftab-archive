@@ -1,0 +1,19 @@
+{
+  "name": "The Aftab Archive",
+  "short_name": "Aftab Archive",
+  "description": "Personal Knowledge & Intellectual Legacy — Cosmology, Quantum Physics, Philosophy, Agnosticism, Neuroscience, and AI.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0806",
+  "theme_color": "#0b0806",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
