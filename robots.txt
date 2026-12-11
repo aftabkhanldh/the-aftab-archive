@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-aftab-archive.vercel.app/sitemap.xml
