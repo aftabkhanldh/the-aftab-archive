@@ -171,6 +171,7 @@
       renderGallery();
     }
     if (id === 'connect') syncVisitorSession();
+    if (id === 'about') syncAboutView();
   }
 
   document.addEventListener('click', e => {
@@ -1208,7 +1209,233 @@
   };
 
   /* ===============================================================
-     9. INITIAL RENDER & SUPABASE CLOUD HYDRATION
+     9. ABOUT AK — LIVING SCROLL TIMELINE, SPOTLIGHT & SHAYARI
+     =============================================================== */
+  let syncAboutView = () => {};
+
+  function initAboutExperience() {
+    const aboutEl = $('#about');
+    if (!aboutEl) return;
+
+    const SHAYARI_TEXT = {
+      hi: [
+        'कमरे की ख़ामोशी में भी लोगों को मेरी आहट चुभती रही,',
+        'मैं भीड़ से अलग क्या चला, हर ज़ुबान पर मेरी कहानी बदलती रही।',
+        'सत्ताईस पारों की तिलावत से लेकर ब्रह्मांड के सवालों तक,',
+        'न कोई साया, न कोई अपना साथ था — बस एक ज़िंदा दिमाग़ और सच्चाई की आग जलती रही।',
+        'मैकियावेली हो या सुकरात, इस दुनिया का दस्तूर पुराना है —',
+        'जो पैटर्न पढ़ ले और सवाल उठा दे, उसे ज़माना कभी चैन से जीने नहीं देता।'
+      ],
+      en: [
+        'Even behind closed doors, my silence unsettled the crowd;',
+        'I only stepped off their script, yet every tongue rewrote my name.',
+        'From twenty-seven chapters of memorized scripture to the edge of the cosmos,',
+        'With no family anchor and no borrowed warmth — only a mind that reads every pattern and refuses to lie.',
+        'From Socrates to Machiavelli, history keeps one ancient rule:',
+        'The world never forgives the solitary mind that sees too clearly and dares to question.'
+      ]
+    };
+
+    let shayariLang = 'hi';
+    let pinnedLineIdx = -1;
+    const shayariBody = $('#shayariBody');
+    const shayariCard = $('#shayariCard');
+    const langWrap = $('#shayariLangToggle');
+    const copyBtn = $('#shayariCopyBtn');
+    const timeline = $('#storyTimeline');
+    const railFill = $('#storyRailFill');
+
+    function spawnSparks(x, y, count = 8) {
+      if (reducedMotion) return;
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement('span');
+        sp.className = 'ak-spark';
+        const ang = (-Math.PI / 2) + (Math.random() - 0.5) * 1.9;
+        const dist = 22 + Math.random() * 34;
+        sp.style.left = x + 'px';
+        sp.style.top = y + 'px';
+        sp.style.setProperty('--sx', Math.cos(ang) * dist + 'px');
+        sp.style.setProperty('--sy', Math.sin(ang) * dist + 'px');
+        sp.style.animationDelay = (i * 18) + 'ms';
+        document.body.appendChild(sp);
+        sp.addEventListener('animationend', () => sp.remove(), { once: true });
+      }
+    }
+
+    function renderShayariLines(lang) {
+      if (!shayariBody) return;
+      shayariBody.setAttribute('lang', lang);
+      shayariBody.classList.remove('has-focus');
+      pinnedLineIdx = -1;
+      shayariBody.innerHTML = SHAYARI_TEXT[lang]
+        .map(line => `<p class="shayari-line" tabindex="0">${esc(line)}</p>`)
+        .join('');
+    }
+
+    if (langWrap && shayariBody) {
+      langWrap.onclick = e => {
+        const btn = e.target.closest('button[data-slang]');
+        if (!btn) return;
+        const nextLang = btn.dataset.slang;
+        if (nextLang === shayariLang) return;
+        shayariLang = nextLang;
+        $$('#shayariLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.slang === nextLang));
+        shayariBody.classList.add('shayari-switching');
+        setTimeout(() => {
+          renderShayariLines(nextLang);
+          requestAnimationFrame(() => shayariBody.classList.remove('shayari-switching'));
+        }, 210);
+      };
+    }
+
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        const text = `${SHAYARI_TEXT[shayariLang].join('\n')}\n\n— Aftab Khan`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('Shayari copied ✦');
+        } catch (_) {
+          showToast('Copy unavailable');
+        }
+      };
+    }
+
+    if (shayariBody) {
+      shayariBody.addEventListener('mouseover', e => {
+        const line = e.target.closest('.shayari-line');
+        if (!line) return;
+        shayariBody.classList.add('has-focus');
+        [...shayariBody.children].forEach(el => el.classList.toggle('lit', el === line));
+      });
+
+      shayariBody.addEventListener('mouseleave', () => {
+        if (pinnedLineIdx >= 0) {
+          const lines = [...shayariBody.children];
+          shayariBody.classList.add('has-focus');
+          lines.forEach((el, idx) => el.classList.toggle('lit', idx === pinnedLineIdx));
+        } else {
+          shayariBody.classList.remove('has-focus');
+          [...shayariBody.children].forEach(el => el.classList.remove('lit'));
+        }
+      });
+
+      shayariBody.addEventListener('click', e => {
+        const line = e.target.closest('.shayari-line');
+        if (!line) return;
+        const lines = [...shayariBody.children];
+        const idx = lines.indexOf(line);
+        pinnedLineIdx = pinnedLineIdx === idx ? -1 : idx;
+        if (pinnedLineIdx >= 0) {
+          shayariBody.classList.add('has-focus');
+          lines.forEach((el, i) => el.classList.toggle('lit', i === pinnedLineIdx));
+        } else {
+          shayariBody.classList.remove('has-focus');
+          lines.forEach(el => el.classList.remove('lit'));
+        }
+        const rect = line.getBoundingClientRect();
+        const sx = e.clientX || (rect.left + rect.width * 0.5);
+        const sy = e.clientY || (rect.top + rect.height * 0.5);
+        spawnSparks(sx, sy, 8);
+      });
+    }
+
+    // Highlighted poetic phrases burst sparks on tap/click
+    aboutEl.addEventListener('click', e => {
+      const hl = e.target.closest('.story-highlight');
+      if (!hl) return;
+      const rect = hl.getBoundingClientRect();
+      const sx = e.clientX || (rect.left + rect.width * 0.5);
+      const sy = e.clientY || (rect.top + rect.height * 0.5);
+      spawnSparks(sx, sy, 7);
+    });
+
+    // Cursor & touch reactive golden spotlight (--mx, --my)
+    function updateSpotlight(target, clientX, clientY) {
+      const card = target.closest('.about-reactive');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (clientY - rect.top) + 'px');
+      return card;
+    }
+
+    aboutEl.addEventListener('pointermove', e => {
+      if (!aboutEl.classList.contains('on') || e.pointerType === 'touch') return;
+      updateSpotlight(e.target, e.clientX, e.clientY);
+    }, { passive: true });
+
+    aboutEl.addEventListener('touchstart', e => {
+      if (!aboutEl.classList.contains('on') || !e.touches.length) return;
+      const t = e.touches[0];
+      const card = updateSpotlight(e.target, t.clientX, t.clientY);
+      if (card) {
+        card.classList.add('is-touched');
+        clearTimeout(card._touchTimer);
+        card._touchTimer = setTimeout(() => card.classList.remove('is-touched'), 700);
+      }
+    }, { passive: true });
+
+    // Scroll-reactive timeline thread & chapter/shayari reveals
+    const revealTargets = [...aboutEl.querySelectorAll('.story-chapter'), shayariCard].filter(Boolean);
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      revealTargets.forEach(el => el.classList.add('in-view'));
+    } else {
+      const aboutObs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in-view');
+            aboutObs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
+      revealTargets.forEach(el => aboutObs.observe(el));
+    }
+
+    let railRaf = 0;
+    function updateStoryRail() {
+      railRaf = 0;
+      if (!aboutEl.classList.contains('on') || !timeline || !railFill) return;
+      const rect = timeline.getBoundingClientRect();
+      const triggerY = window.innerHeight * 0.72;
+      const total = Math.max(1, rect.height);
+      const progress = Math.max(0, Math.min(1, (triggerY - rect.top) / total));
+      railFill.style.height = (progress * 100).toFixed(1) + '%';
+    }
+
+    function scheduleRailUpdate() {
+      if (!aboutEl.classList.contains('on') || railRaf) return;
+      railRaf = requestAnimationFrame(updateStoryRail);
+    }
+
+    window.addEventListener('scroll', scheduleRailUpdate, { passive: true });
+    window.addEventListener('resize', scheduleRailUpdate, { passive: true });
+
+    syncAboutView = () => {
+      requestAnimationFrame(() => {
+        updateStoryRail();
+        revealTargets.forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.top < window.innerHeight * 0.92) el.classList.add('in-view');
+        });
+      });
+    };
+  }
+
+  initAboutExperience();
+
+  /* ===============================================================
+     10. INITIAL RENDER & SUPABASE CLOUD HYDRATION
      =============================================================== */
   async function hydrateFromCloud() {
     if (!DB.isConfigured()) return;
