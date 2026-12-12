@@ -17,173 +17,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
-  <style>
-  .archive-apk-btn {
-    position: relative;
-    display: inline-flex;
-    padding: 1.5px;
-    border-radius: 16px;
-    overflow: hidden;
-    text-decoration: none;
-    cursor: pointer;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(167, 139, 250, 0.14);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-    vertical-align: middle;
-  }
-
-  /* Rotating Singularity Comet Border */
-  .archive-apk-btn::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 240%;
-    aspect-ratio: 1 / 1;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg 210deg,
-      rgba(167, 139, 250, 0.75) 260deg,
-      rgba(245, 208, 97, 0.95) 310deg,
-      rgba(56, 189, 248, 0.85) 345deg,
-      transparent 360deg
-    );
-    transform: translate(-50%, -50%);
-    animation: archive-orbit-spin 4.2s linear infinite;
-  }
-
-  .archive-apk-btn:hover {
-    transform: translateY(-3px) scale(1.015);
-    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 32px rgba(245, 208, 97, 0.24);
-  }
-
-  .archive-apk-btn:hover::before {
-    animation-duration: 2s;
-  }
-
-  .archive-apk-btn:active {
-    transform: translateY(0) scale(0.985);
-  }
-
-  .archive-apk-inner {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 18px;
-    border-radius: 14.5px;
-    background: radial-gradient(circle at top left, rgba(30, 27, 56, 0.95), rgba(8, 10, 18, 0.96));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    overflow: hidden;
-    color: #f8fafc;
-    font-family: inherit;
-  }
-
-  /* Left Glowing Icon Orb */
-  .archive-apk-orb {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, rgba(245, 208, 97, 0.18), rgba(167, 139, 250, 0.18));
-    border: 1px solid rgba(245, 208, 97, 0.35);
-    color: #f5d061;
-    flex-shrink: 0;
-    transition: transform 0.3s ease, background 0.3s ease;
-  }
-
-  .archive-apk-btn:hover .archive-apk-orb {
-    background: linear-gradient(135deg, rgba(245, 208, 97, 0.3), rgba(167, 139, 250, 0.3));
-    transform: rotate(-4deg);
-  }
-
-  .archive-apk-btn:hover .archive-apk-icon {
-    animation: archive-drop-bounce 0.85s ease infinite;
-  }
-
-  .archive-apk-copy {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    line-height: 1.2;
-  }
-
-  .archive-apk-kicker {
-    font-size: 9.5px;
-    letter-spacing: 1.5px;
-    font-weight: 600;
-    color: #c4b5fd;
-    text-transform: uppercase;
-    margin-bottom: 2px;
-  }
-
-  .archive-apk-title {
-    font-size: 14.5px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    color: #ffffff;
-  }
-
-  /* Right Version Badge */
-  .archive-apk-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: 4px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    color: #f5d061;
-    background: rgba(245, 208, 97, 0.1);
-    border: 1px solid rgba(245, 208, 97, 0.28);
-    white-space: nowrap;
-  }
-
-  .archive-apk-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 8px #34d399;
-    animation: archive-pulse 1.8s ease-in-out infinite;
-  }
-
-  /* Glass Shimmer Sweep */
-  .archive-apk-shimmer {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%);
-    transform: translateX(-120%);
-    pointer-events: none;
-  }
-
-  .archive-apk-btn:hover .archive-apk-shimmer {
-    animation: archive-sweep 0.85s ease forwards;
-  }
-
-  @keyframes archive-orbit-spin {
-    to { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-
-  @keyframes archive-drop-bounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(3px); }
-  }
-
-  @keyframes archive-pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.75); }
-  }
-
-  @keyframes archive-sweep {
-    to { transform: translateX(120%); }
-  }
-</style>
   <meta name="google-site-verification" content="kwmM6Bzn0WEU2-mpY-sMMkPFSoKct8W1dqtEzHU-V3U" />
   <link rel="canonical" href="https://the-aftab-archive.vercel.app/">
   <meta name="author" content="Aftab Khan">
@@ -215,13 +48,24 @@
 </head>
 <body>
 
-<!-- ==================== CINEMATIC BIG BANG -> EARTH INTRO ==================== -->
+<!-- ==================== CINEMATIC IMAX BIG BANG -> EARTH INTRO ==================== -->
 <div class="intro-overlay" id="introOverlay" aria-hidden="true">
   <canvas id="introCanvas"></canvas>
+  <div class="intro-vignette" aria-hidden="true"></div>
   <div class="intro-copy" id="introCopy">
     <p class="intro-kicker">FROM SINGULARITY TO CONSCIOUSNESS</p>
+    <div class="intro-divider" aria-hidden="true">
+      <span class="intro-line"></span>
+      <span class="intro-star">✦</span>
+      <span class="intro-line"></span>
+    </div>
     <h2 class="intro-title">THE AFTAB ARCHIVE</h2>
-    <p class="intro-sub">A Mind · A Universe · An Everlasting Archive</p>
+    <div class="intro-divider intro-divider-bot" aria-hidden="true">
+      <span class="intro-line"></span>
+      <span class="intro-star">✦</span>
+      <span class="intro-line"></span>
+    </div>
+    <p class="intro-sub">BY AFTAB KHAN · A MIND · A UNIVERSE · AN EVERLASTING ARCHIVE</p>
   </div>
   <button class="intro-skip" id="introSkip" type="button">Enter Archive ↗</button>
 </div>
@@ -273,55 +117,77 @@
   <!-- 01. HOME -->
   <section class="view on" id="home">
     <div class="hero">
-      <div class="hero-badge"><span class="pulse-dot"></span> PERSONAL KNOWLEDGE &amp; INTELLECTUAL LEGACY</div>
-      <p class="hint" id="heroQuestion">Big Bang se pehle kya tha, ya "pehle" ka matlab hi nahi?</p>
-      <h1 class="hero-hi">
+      <div class="hero-badge-wrap hero-stagger" style="--stagger:0">
+        <span class="hero-orbit-glow" aria-hidden="true"></span>
+        <div class="hero-badge"><span class="pulse-dot"></span> PERSONAL KNOWLEDGE &amp; INTELLECTUAL LEGACY</div>
+      </div>
+
+      <div class="hero-identity hero-stagger" style="--stagger:1">
+        <span class="hero-author-name">AFTAB KHAN</span>
+        <span class="hero-author-sep" aria-hidden="true">·</span>
+        <span class="hero-author-role">INDEPENDENT THINKER · COSMOLOGY, MIND &amp; PHILOSOPHY</span>
+      </div>
+
+      <p class="hint hero-stagger" style="--stagger:2" id="heroQuestion">Big Bang se pehle kya tha, ya "pehle" ka matlab hi nahi?</p>
+      <h1 class="hero-hi hero-stagger" style="--stagger:3">
         एक दिमाग़।<br>
         एक ब्रह्मांड।
         <i>Ek kabhi na khatam hone wali khoj.</i>
       </h1>
-      <p class="lead">
+      <p class="lead hero-stagger" style="--stagger:4">
         Quantum physics, singularity, agnostic inquiry, philosophy aur insaani dimaag ke sawaal —
         likhe, bole aur archive kiye hue. Ek zinda kitaab jo aage bhi seekhne walon ke kaam aaye.
       </p>
-      <div class="quote-inline">
+      <div class="quote-inline hero-stagger" style="--stagger:5">
         “Main jawab dene nahi aaya. Main sawaal poochhne aaya hoon — kyunki
         <span>sawaal hi ek zinda dimaag ka sabse imaandaar saboot hai.</span>”
       </div>
-      <div class="row hero-cta">
+      <div class="row hero-cta hero-stagger" style="--stagger:6">
         <button class="btn pri" data-go="library" type="button">Explore Library ↗</button>
         <button class="btn" data-go="ai" type="button">Ask Aftab AI ✳</button>
         <button class="btn ghost" id="replayIntroBtn" type="button">✦ Cosmic Intro</button>
-        <!-- Cosmic APK Download Button -->
-<a
- href="https://github.com/aftabkhanldh/aftab-archive-native-v1.1/releases/download/v1.1/The-Aftab-Archive-Native.apk"
-        target="_blank"
-        rel="noopener noreferrer"
-  class="archive-apk-btn"
-  id="archiveApkBtn"
-  aria-label="Download The Aftab Archive Android App"
->
-  <span class="archive-apk-inner">
-    <span class="archive-apk-orb" aria-hidden="true">
-      <svg class="archive-apk-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <path d="M12 3v11m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M5 17v1.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </span>
+      </div>
 
-    <span class="archive-apk-copy">
-      <span class="archive-apk-kicker">✦ ANDROID NATIVE APP</span>
-      <span class="archive-apk-title" id="archiveApkLabel">Download The Archive</span>
-    </span>
+      <!-- Bespoke Theme-Matched Android Native App Download Card -->
+      <div class="apk-artifact-wrap hero-stagger" style="--stagger:7">
+        <a
+          href="https://github.com/aftabkhanldh/aftab-archive-native-v1.1/releases/download/v1.1/The-Aftab-Archive-Native.apk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="archive-apk-btn"
+          id="archiveApkBtn"
+          aria-label="Download The Aftab Archive Android Native App v1.1"
+        >
+          <span class="archive-apk-inner">
+            <span class="archive-apk-orb" aria-hidden="true">
+              <svg class="archive-apk-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="6.5" y="3.5" width="11" height="17" rx="2.5" stroke="currentColor" stroke-width="1.5" opacity="0.85"/>
+                <path d="M12 7.5v6.2m0 0l-2.5-2.5m2.5 2.5l2.5-2.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="12" cy="17.5" r="0.9" fill="currentColor"/>
+              </svg>
+            </span>
 
-    <span class="archive-apk-tag">
-      <span class="archive-apk-dot"></span>
-      APK · v1.0
-    </span>
+            <span class="archive-apk-copy">
+              <span class="archive-apk-kicker">✦ NATIVE ANDROID EDITION</span>
+              <span class="archive-apk-title" id="archiveApkLabel">Download The Archive App</span>
+              <span class="apk-pills">
+                <span class="apk-pill">Offline Reading Room</span>
+                <span class="apk-pill">Aftab AI</span>
+                <span class="apk-pill">Live Sync</span>
+              </span>
+            </span>
 
-    <span class="archive-apk-shimmer" aria-hidden="true"></span>
-  </span>
-</a>
+            <span class="archive-apk-right">
+              <span class="archive-apk-tag">
+                <span class="archive-apk-dot"></span>
+                APK · v1.1
+              </span>
+              <span class="apk-arrow" aria-hidden="true">↗</span>
+            </span>
+
+            <span class="archive-apk-shimmer" aria-hidden="true"></span>
+          </span>
+        </a>
       </div>
     </div>
 
@@ -384,22 +250,24 @@
     </div>
   </section>
 
-  <!-- 03. VISUAL ARCHIVE (36 COSMIC, PHILOSOPHY, GOD & NEUROSCIENCE CARDS) -->
+  <!-- 03. VISUAL ARCHIVE (100 COSMIC, PHILOSOPHY, EVOLUTION & NEUROSCIENCE CARDS) -->
   <section class="view" id="gallery">
     <div class="page-head">
       <div>
         <span class="kicker">02 / VISUAL ARCHIVE</span>
         <h2 class="pg">Cosmos, Mind &amp; Existence</h2>
       </div>
-      <span class="mono gallery-count" id="galleryCount">36 Artifacts</span>
+      <span class="mono gallery-count" id="galleryCount">100 Artifacts</span>
     </div>
     <p class="lead">
-      Deep space singularities, quantum paradoxes, God &amp; existential philosophy, aur human neuroscience ke curated visual artifacts.
-      Kisi bhi card par tap karke high-focus cosmic viewer kholo.
+      Deep space singularities, quantum paradoxes, evolution, God &amp; existential philosophy, aur human neuroscience ke 100 curated visual artifacts — har ek apne Universal Fact ke saath.
     </p>
-    <input class="search" id="gallerySearch" type="search" placeholder="Filter artifacts — Black Hole, Sisyphus, Neurons, Entanglement, God…" aria-label="Search visual archive">
+    <input class="search" id="gallerySearch" type="search" placeholder="Filter 100 artifacts — Black Hole, Sisyphus, DNA, Neurons, Entanglement, God…" aria-label="Search visual archive">
     <div class="chips scroll" id="galleryFilters"></div>
     <div class="gallery-grid" id="galleryGrid"></div>
+    <div class="gallery-more-wrap" id="galleryMoreWrap" hidden>
+      <button class="btn ghost" id="galleryMoreBtn" type="button">Load More Artifacts ↓</button>
+    </div>
   </section>
 
   <!-- 04. THE VOICE (PUBLISHED RECORDINGS + TRANSCRIPTS ONLY) -->
@@ -462,9 +330,14 @@
     </p>
 
     <div class="card chat-shell">
+      <div class="ai-mode-strip" id="aiActiveStrip">
+        <span class="ai-mode-pill knowledge"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE KNOWLEDGE</span>
+        <span class="mono ai-mode-scope">General Science · Cosmology · Philosophy</span>
+      </div>
+
       <div class="chat" id="chatBox">
         <div class="bub ai">
-          <span class="kicker" style="display:block;margin-bottom:6px">ARCHIVE INTELLIGENCE · ONLINE</span>
+          <span class="ai-layer-tag">ARCHIVE INTELLIGENCE · ONLINE</span>
           Brahmaand 13.8 arab saal se khamosh hai — par sawaal poochhna kabhi band nahi hua.
           <strong>Quantum reality, Ishwar ka wajood, consciousness, ya Aftab ke documented khayal</strong> — aaj kis raaz ko kholna hai?
         </div>
@@ -639,15 +512,29 @@
 
 <!-- ==================== COSMIC GALLERY LIGHTBOX ==================== -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
-  <div class="lightbox-card">
-    <button class="icon-btn lb-close" id="lbClose" type="button" aria-label="Close Lightbox">✕</button>
-    <div class="lb-visual" id="lbVisual"></div>
+  <div class="lightbox-card" id="lightboxCard">
+    <div class="lb-topbar">
+      <span class="mono lb-pos" id="lbPos">1 / 100</span>
+      <button class="icon-btn lb-close" id="lbClose" type="button" aria-label="Close Lightbox">✕</button>
+    </div>
+    <div class="lb-visual-wrap">
+      <button class="icon-btn lb-nav lb-prev" id="lbPrev" type="button" aria-label="Previous Artifact">‹</button>
+      <div class="lb-visual" id="lbVisual"></div>
+      <button class="icon-btn lb-nav lb-next" id="lbNext" type="button" aria-label="Next Artifact">›</button>
+    </div>
     <div class="lb-meta">
       <span class="kicker" id="lbCat"></span>
       <h3 id="lbTitle"></h3>
       <p id="lbDesc"></p>
+      <div class="lb-fact-box" id="lbFactWrap" hidden>
+        <span class="lb-fact-label">✦ UNIVERSAL FACT</span>
+        <p id="lbFact"></p>
+      </div>
       <p class="lb-credit" id="lbCredit"></p>
-      <span class="mono lb-file" id="lbFile"></span>
+      <div class="lb-foot-row">
+        <span class="mono lb-file" id="lbFile"></span>
+        <span class="mono lb-hint-keys">← / → or Swipe</span>
+      </div>
     </div>
   </div>
 </div>
@@ -655,6 +542,8 @@
 <!-- ==================== ORDERED SCRIPTS ==================== -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="js/config.js"></script>
+<script src="js/data-essays.js"></script>
+<script src="js/data-gallery.js"></script>
 <script src="js/data.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visuals.js"></script>

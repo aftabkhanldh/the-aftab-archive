@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aftab-archive-v4';
+const CACHE_NAME = 'aftab-archive-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './assets/icon.svg',
   './css/styles.css',
   './js/config.js',
+  './js/data-essays.js',
+  './js/data-gallery.js',
   './js/data.js',
   './js/supabase-client.js',
   './js/visuals.js',
@@ -31,8 +33,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  // Skip external APIs (Supabase / AI / Google Fonts) so live data is never stale
-  if (url.origin !== location.origin) return;
+  // Skip external APIs (Supabase / AI / Google Fonts) and same-origin /api/ so live data is never stale
+  if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(event.request)

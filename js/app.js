@@ -23,10 +23,78 @@
   const CFG = window.ARCHIVE_CONFIG;
   const DB = window.ArchiveBackend;
   const VIS = window.ArchiveVisuals;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let essays = [...store.get('local_essays', []), ...DATA.essays];
-  let episodes = [...store.get('local_voice', []), ...DATA.voiceEpisodes];
-  let galleryItems = [...store.get('local_gallery', []), ...DATA.gallery];
+  function mergeUnique(primary, secondary) {
+    const seen = new Set();
+    const out = [];
+    for (const item of [...primary, ...secondary]) {
+      if (!item || !item.id || seen.has(item.id)) continue;
+      seen.add(item.id);
+      out.push(item);
+    }
+    return out;
+  }
+
+  let essays = mergeUnique(store.get('local_essays', []), DATA.essays);
+  let episodes = mergeUnique(store.get('local_voice', []), DATA.voiceEpisodes);
+  let galleryItems = mergeUnique(store.get('local_gallery', []), DATA.gallery);
+
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function formatDate(d) {
+    if (!d) return '';
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d).trim());
+    if (!m) return String(d);
+    const mon = MONTHS[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))];
+    return `${mon} ${m[1]}`;
+  }
+
+  function getReadTime(essay) {
+    if (essay.readTime) return essay.readTime;
+    const words = String(essay.body || '').trim().split(/\s+/).filter(Boolean).length;
+    return `${Math.max(1, Math.round(words / 180))} min read`;
+  }
+
+  function getProgress(id) {
+    const map = store.get('progress_map', {});
+    return map[id] || { pct: 0, pageIdx: 0, scrollRatio: 0, completed: false };
+  }
+
+  function saveProgress(id, pct, extra = {}) {
+    if (!id) return;
+    const map = store.get('progress_map', {});
+    const prev = map[id] || { pct: 0, pageIdx: 0, scrollRatio: 0, completed: false };
+    const cleanPct = Math.max(prev.pct || 0, Math.min(100, Math.round(pct)));
+    map[id] = {
+      ...prev,
+      ...extra,
+      pct: cleanPct,
+      completed: cleanPct >= 95
+    };
+    store.set('progress_map', map);
+  }
+
+  let revealObserver = null;
+  function observeReveals(container) {
+    if (!container) return;
+    const targets = [...container.querySelectorAll('.reveal-card')];
+    if (!targets.length) return;
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      targets.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-visible');
+            revealObserver.unobserve(en.target);
+          }
+        });
+      }, { rootMargin: '60px' });
+    }
+    targets.forEach(el => revealObserver.observe(el));
+  }
 
   /* ===============================================================
      1. TOAST HELPER & GALAXY BATTERY SAVER TOGGLE
@@ -114,7 +182,6 @@
   });
 
   window.addEventListener('hashchange', () => go(location.hash.slice(1) || 'home'));
-  go(location.hash.slice(1) || 'home');
 
   /* Hero Rotating Questions */
   let qIndex = 0;
@@ -139,26 +206,49 @@
   const chipHTML = (label, isOn, attr) =>
     `<button type="button" class="chip ${isOn ? 'on' : ''}" ${attr}>${esc(label)}</button>`;
 
-  const essayCardHTML = e => `
-    <button type="button" class="item" data-open-essay="${esc(e.id)}">
-      <div class="item-top">
-        <span class="tag">${esc(e.category)}</span>
-        <span class="badge">${esc(e.status)}</span>
-      </div>
-      <h3>${esc(e.title)}</h3>
-      <p>${esc(e.description)}</p>
-      ${e.credit ? `<div class="item-credit">${esc(e.credit)}</div>` : ''}
-    </button>
-  `;
+  const essayCardHTML = e => {
+    const prog = getProgress(e.id);
+    const pct = prog.pct || 0;
+    const author = e.author || 'Aftab Khan';
+    const dateLabel = formatDate(e.date);
+    const readTime = getReadTime(e);
+    return `
+      <button type="button" class="item reveal-card" data-open-essay="${esc(e.id)}">
+        <div class="item-top">
+          <span class="tag">${esc(e.category)}</span>
+          <span class="badge">${esc(e.status)}</span>
+        </div>
+        <h3>${esc(e.title)}</h3>
+        <p>${esc(e.description)}</p>
+        <div class="item-meta-line">
+          <span>${esc(author)}</span>
+          ${dateLabel ? `<span class="meta-dot">·</span><span>${esc(dateLabel)}</span>` : ''}
+          <span class="meta-dot">·</span>
+          <span>${esc(readTime)}</span>
+        </div>
+        ${e.credit ? `<div class="item-credit">${esc(e.credit)}</div>` : ''}
+        <div class="essay-progress-wrap" aria-label="Reading progress ${pct}%">
+          <div class="essay-progress-track">
+            <div class="essay-progress-bar" style="width:${pct}%"></div>
+          </div>
+          ${prog.completed
+            ? '<span class="essay-done-badge">Completed ✓</span>'
+            : `<span class="essay-progress-label">${pct > 0 ? `${pct}% read` : '0%'}</span>`}
+        </div>
+      </button>
+    `;
+  };
 
   function renderHome() {
     $('#homeCats').innerHTML = DATA.categories
       .map(c => chipHTML(c, false, `data-home-cat="${esc(c)}"`))
       .join('');
     const universal = essays.filter(e => e.universal).slice(0, 4);
-    $('#homeUniversal').innerHTML = (universal.length ? universal : essays.slice(0, 4))
+    const homeBox = $('#homeUniversal');
+    homeBox.innerHTML = (universal.length ? universal : essays.slice(0, 4))
       .map(essayCardHTML)
       .join('');
+    observeReveals(homeBox);
   }
 
   function renderLibrary() {
@@ -173,19 +263,32 @@
     const filtered = essays.filter(e =>
       (activeCat === 'All' || e.category === activeCat) &&
       (activeStatus === 'All' || e.status === activeStatus) &&
-      (!q || `${e.title} ${e.description} ${e.body} ${e.category} ${e.status} ${e.credit || ''}`
+      (!q || `${e.title} ${e.description} ${e.body} ${e.category} ${e.status} ${e.credit || ''} ${e.author || ''}`
         .toLowerCase()
         .includes(q))
     );
 
-    $('#libList').innerHTML = filtered.length
+    let sumEl = $('#libSummary');
+    if (!sumEl) {
+      sumEl = document.createElement('div');
+      sumEl.id = 'libSummary';
+      sumEl.className = 'mono lib-summary';
+      $('#libList').before(sumEl);
+    }
+    sumEl.textContent = filtered.length === essays.length
+      ? `${essays.length} Essays in Archive`
+      : `Showing ${filtered.length} of ${essays.length} Essays`;
+
+    const libBox = $('#libList');
+    libBox.innerHTML = filtered.length
       ? filtered.map(essayCardHTML).join('')
       : '<p class="lead">Is filter ya search se koi essay nahi mila. Filter reset karke dekho.</p>';
+    observeReveals(libBox);
   }
 
   function renderBooks() {
     $('#booksGrid').innerHTML = DATA.books.map(b => `
-      <article class="book-card">
+      <article class="book-card reveal-card">
         <div>
           <span class="kicker">${esc(b.domain)}</span>
           <h3 style="margin-top:6px">${esc(b.title)}</h3>
@@ -194,14 +297,17 @@
         <p class="book-note">${esc(b.note)}</p>
       </article>
     `).join('');
+    observeReveals($('#booksGrid'));
   }
 
   function renderSaved() {
     const savedIds = store.get('saved_ids', []);
     const list = essays.filter(e => savedIds.includes(e.id));
-    $('#savedList').innerHTML = list.length
+    const savedBox = $('#savedList');
+    savedBox.innerHTML = list.length
       ? list.map(essayCardHTML).join('')
       : '<p class="lead">Abhi koi essay bookmark nahi hai. Reading Room mein ☆ dabakar save karo.</p>';
+    observeReveals(savedBox);
   }
 
   $('#libTabs').onclick = e => {
@@ -254,9 +360,14 @@
     M.style.fontSize = fontSize + 'px';
     const limit = maxH - 22;
 
-    const headerHTML = `<span class="page-chapter">${esc(essay.category)} · ${esc(essay.status)}</span><h2 class="page-h">${esc(essay.title)}</h2>`;
-    const creditHTML = essay.credit
-      ? `<div class="page-credit-box">${esc(essay.credit)}</div>`
+    const author = essay.author || 'Aftab Khan';
+    const dateLabel = formatDate(essay.date);
+    const readTime = getReadTime(essay);
+    const metaParts = [author, dateLabel, readTime].filter(Boolean).join(' · ');
+    const headerHTML = `<span class="page-chapter">${esc(essay.category)} · ${esc(essay.status)}</span><h2 class="page-h">${esc(essay.title)}</h2><div class="page-meta-line">${esc(metaParts)}</div>`;
+    const refText = essay.credit || (Array.isArray(essay.references) && essay.references.length ? 'Reference: ' + essay.references.join('; ') : '');
+    const creditHTML = refText
+      ? `<div class="page-credit-box">${esc(refText)}</div>`
       : '';
 
     const paragraphs = essay.body.split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -309,10 +420,19 @@
 
   function updateReaderMeta() {
     $('#rLabel').textContent = scrollMode ? 'Scroll Mode' : `Page ${pageIdx + 1} / ${pages.length}`;
-    $('#rBar').style.width = (scrollMode ? 100 : ((pageIdx + 1) / pages.length) * 100) + '%';
+    const pct = scrollMode
+      ? Math.max(10, Math.round(((pg.scrollTop + pg.clientHeight) / Math.max(1, pg.scrollHeight)) * 100))
+      : Math.round(((pageIdx + 1) / Math.max(1, pages.length)) * 100);
+    $('#rBar').style.width = Math.min(100, pct) + '%';
     $('#rPrev').disabled = scrollMode || pageIdx <= 0;
     $('#rNext').disabled = scrollMode || pageIdx >= pages.length - 1;
-    if (curEssay) store.set('bm_' + curEssay.id, pageIdx);
+    if (curEssay) {
+      store.set('bm_' + curEssay.id, pageIdx);
+      const scrollRatio = scrollMode
+        ? pg.scrollTop / Math.max(1, pg.scrollHeight - pg.clientHeight)
+        : (pages.length > 1 ? pageIdx / (pages.length - 1) : 1);
+      saveProgress(curEssay.id, pct, { pageIdx, scrollRatio });
+    }
   }
 
   function showPage(targetIdx, dir = 0) {
@@ -347,13 +467,25 @@
     if (scrollMode) {
       pg.className = 'page scroll';
       pg.innerHTML = pages.join('');
-      updateReaderMeta();
+      const prog = getProgress(curEssay.id);
+      requestAnimationFrame(() => {
+        if (prog.scrollRatio > 0) {
+          pg.scrollTop = prog.scrollRatio * Math.max(0, pg.scrollHeight - pg.clientHeight);
+        }
+        updateReaderMeta();
+      });
     } else {
       pg.className = 'page';
       pageIdx = Math.min(pageIdx, pages.length - 1);
       showPage(pageIdx, 0);
     }
   }
+
+  pg.addEventListener('scroll', () => {
+    if (scrollMode && curEssay && R.classList.contains('on')) {
+      updateReaderMeta();
+    }
+  }, { passive: true });
 
   function updateBookmarkBtn() {
     if (!curEssay) return;
@@ -363,7 +495,8 @@
 
   function openReader(essay) {
     curEssay = essay;
-    pageIdx = store.get('bm_' + essay.id, 0) || 0;
+    const prog = getProgress(essay.id);
+    pageIdx = prog.pageIdx || store.get('bm_' + essay.id, 0) || 0;
     $('#rTitle').textContent = essay.title;
     $('#rStatusBadge').textContent = essay.status;
     updateBookmarkBtn();
@@ -380,6 +513,9 @@
     R.classList.remove('on');
     R.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('locked');
+    renderHome();
+    renderLibrary();
+    renderSaved();
     if (!fromPop && history.state && history.state.readerOpen) history.back();
   }
 
@@ -443,11 +579,15 @@
   }, { passive: true });
 
   /* ===============================================================
-     5. VISUAL ARCHIVE (36 CARDS + LAZY CANVAS RENDER + LIGHTBOX)
+     5. VISUAL ARCHIVE (100 CARDS + BATCH RENDER + LIGHTBOX NAV)
      =============================================================== */
   let galleryCat = 'All';
   let galleryQ = '';
   let galleryObserver = null;
+  const GALLERY_BATCH = 24;
+  let galleryVisibleCount = GALLERY_BATCH;
+  let currentFilteredGallery = [];
+  let lbIndex = 0;
 
   function renderGallery() {
     const gCats = ['All', ...new Set(galleryItems.map(g => g.category))];
@@ -456,14 +596,17 @@
       .join('');
 
     const q = galleryQ.trim().toLowerCase();
-    const items = galleryItems.filter(g =>
+    currentFilteredGallery = galleryItems.filter(g =>
       (galleryCat === 'All' || g.category === galleryCat) &&
-      (!q || `${g.title} ${g.desc} ${g.category} ${g.credit || ''}`.toLowerCase().includes(q))
+      (!q || `${g.title} ${g.desc} ${g.fact || ''} ${g.category} ${g.credit || ''}`.toLowerCase().includes(q))
     );
+
+    const items = currentFilteredGallery;
+    const visibleItems = items.slice(0, galleryVisibleCount);
 
     $('#galleryCount').textContent = `${items.length} Artifacts`;
     const grid = $('#galleryGrid');
-    grid.innerHTML = items.length ? items.map(g => `
+    grid.innerHTML = visibleItems.length ? visibleItems.map(g => `
       <article class="gallery-card" data-open-gal="${esc(g.id)}">
         <div class="gallery-media" id="gmedia-${esc(g.id)}" data-gid="${esc(g.id)}">
           <canvas></canvas>
@@ -472,13 +615,24 @@
           <span class="kicker">${esc(g.category)}</span>
           <h3>${esc(g.title)}</h3>
           <p>${esc(g.desc)}</p>
+          ${g.fact ? `<div class="gallery-fact"><strong>FACT:</strong> ${esc(g.fact)}</div>` : ''}
         </div>
       </article>
     `).join('') : '<p class="lead">Koi artifact match nahi hua. Filter badal kar dekho.</p>';
 
+    const moreWrap = $('#galleryMoreWrap');
+    const moreBtn = $('#galleryMoreBtn');
+    if (moreWrap && moreBtn) {
+      const remaining = items.length - visibleItems.length;
+      moreWrap.hidden = remaining <= 0;
+      if (remaining > 0) {
+        moreBtn.textContent = `Load More Artifacts (${remaining} remaining) ↓`;
+      }
+    }
+
     if (galleryObserver) galleryObserver.disconnect();
     const paintItem = box => {
-      const g = items.find(x => x.id === box.dataset.gid);
+      const g = visibleItems.find(x => x.id === box.dataset.gid);
       if (!g || box.dataset.painted) return;
       box.dataset.painted = '1';
       const cv = box.querySelector('canvas');
@@ -501,17 +655,32 @@
             galleryObserver.unobserve(en.target);
           }
         });
-      }, { rootMargin: '160px' });
+      }, { rootMargin: '220px' });
       $$('.gallery-media').forEach(el => galleryObserver.observe(el));
     } else {
       $$('.gallery-media').forEach(paintItem);
     }
   }
 
-  $('#gallerySearch').oninput = e => { galleryQ = e.target.value; renderGallery(); };
+  $('#gallerySearch').oninput = e => {
+    galleryQ = e.target.value;
+    galleryVisibleCount = GALLERY_BATCH;
+    renderGallery();
+  };
 
-  function openLightbox(item) {
-    const lb = $('#lightbox');
+  if ($('#galleryMoreBtn')) {
+    $('#galleryMoreBtn').onclick = () => {
+      galleryVisibleCount += GALLERY_BATCH;
+      renderGallery();
+    };
+  }
+
+  function showLightboxAt(index) {
+    const list = currentFilteredGallery.length ? currentFilteredGallery : galleryItems;
+    if (!list.length) return;
+    lbIndex = Math.max(0, Math.min(list.length - 1, index));
+    const item = list[lbIndex];
+
     const visBox = $('#lbVisual');
     visBox.innerHTML = '';
 
@@ -527,12 +696,35 @@
       img.src = src;
     }
 
+    $('#lbPos').textContent = `${lbIndex + 1} / ${list.length}`;
+    $('#lbPrev').disabled = lbIndex <= 0;
+    $('#lbNext').disabled = lbIndex >= list.length - 1;
+
     $('#lbCat').textContent = item.category;
     $('#lbTitle').textContent = item.title;
     $('#lbDesc').textContent = item.desc;
+
+    const factWrap = $('#lbFactWrap');
+    const factEl = $('#lbFact');
+    if (factWrap && factEl) {
+      if (item.fact) {
+        factEl.textContent = item.fact;
+        factWrap.hidden = false;
+      } else {
+        factWrap.hidden = true;
+      }
+    }
+
     $('#lbCredit').textContent = item.credit || '';
     $('#lbFile').textContent = item.remoteUrl ? 'Archive Cloud Visual' : `assets/gallery/${item.file}`;
+  }
 
+  function openLightbox(item) {
+    const list = currentFilteredGallery.length ? currentFilteredGallery : galleryItems;
+    const idx = list.findIndex(x => x.id === item.id);
+    showLightboxAt(idx >= 0 ? idx : 0);
+
+    const lb = $('#lightbox');
     lb.classList.add('on');
     lb.setAttribute('aria-hidden', 'false');
     document.body.classList.add('locked');
@@ -545,10 +737,36 @@
   }
 
   $('#lbClose').onclick = closeLightbox;
+  $('#lbPrev').onclick = () => showLightboxAt(lbIndex - 1);
+  $('#lbNext').onclick = () => showLightboxAt(lbIndex + 1);
   $('#lightbox').onclick = e => { if (e.target === $('#lightbox')) closeLightbox(); };
 
+  window.addEventListener('keydown', e => {
+    if (!$('#lightbox').classList.contains('on')) return;
+    if (e.key === 'ArrowLeft') showLightboxAt(lbIndex - 1);
+    if (e.key === 'ArrowRight') showLightboxAt(lbIndex + 1);
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  let lbTouchStartX = 0;
+  const lbCard = $('#lightboxCard');
+  if (lbCard) {
+    lbCard.addEventListener('touchstart', e => { lbTouchStartX = e.touches[0].clientX; }, { passive: true });
+    lbCard.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - lbTouchStartX;
+      if (Math.abs(dx) > 48) {
+        if (dx < 0) showLightboxAt(lbIndex + 1);
+        else showLightboxAt(lbIndex - 1);
+      }
+    }, { passive: true });
+  }
+
   document.addEventListener('click', e => {
-    if (e.target.dataset.gcat) { galleryCat = e.target.dataset.gcat; renderGallery(); }
+    if (e.target.dataset.gcat) {
+      galleryCat = e.target.dataset.gcat;
+      galleryVisibleCount = GALLERY_BATCH;
+      renderGallery();
+    }
     const gCard = e.target.closest('[data-open-gal]');
     if (gCard) {
       const item = galleryItems.find(x => x.id === gCard.dataset.openGal);
@@ -691,6 +909,13 @@
     $('#aiModeNote').innerHTML = m === 'k'
       ? '<strong>Explore Knowledge:</strong> Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar.'
       : '<strong>Explore Aftab\'s Mind:</strong> Sirf Aftab ke documented essays aur recordings se jawab, exact clickable sources ke saath.';
+
+    const strip = $('#aiActiveStrip');
+    if (strip) {
+      strip.innerHTML = m === 'k'
+        ? '<span class="ai-mode-pill knowledge"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE KNOWLEDGE</span><span class="mono ai-mode-scope">General Science · Cosmology · Philosophy</span>'
+        : '<span class="ai-mode-pill archive"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE AFTAB\'S MIND</span><span class="mono ai-mode-scope">Aftab\'s Documented Archive Notes</span>';
+    }
   };
 
   function appendAIBubble(html, who) {
@@ -778,6 +1003,7 @@
   }
 
   async function askAI(q) {
+    const modeAtAsk = aiMode;
     appendAIBubble(esc(q), 'me');
     const loader = appendAIBubble('<span class="mono">Searching archive &amp; synthesizing…</span>', 'ai');
     const sources = retrieveArchive(q);
@@ -794,7 +1020,11 @@
       answer = buildArchiveReply(sources);
     }
 
-    loader.innerHTML = answer;
+    const layerTag = modeAtAsk === 'a'
+      ? '<span class="ai-layer-tag archive">AFTAB\'S MIND · DOCUMENTED ARCHIVE</span><br>'
+      : '<span class="ai-layer-tag">EXPLORE KNOWLEDGE · SCIENCE &amp; PHILOSOPHY</span><br>';
+
+    loader.innerHTML = layerTag + answer;
     $('#chatBox').scrollTop = $('#chatBox').scrollHeight;
   }
 
@@ -988,16 +1218,16 @@
       DB.fetchGalleryItems()
     ]);
     if (cloudEssays.length) {
-      essays = [...cloudEssays, ...DATA.essays];
+      essays = mergeUnique(cloudEssays, mergeUnique(store.get('local_essays', []), DATA.essays));
       renderHome();
       renderLibrary();
     }
     if (cloudVoice.length) {
-      episodes = [...cloudVoice, ...DATA.voiceEpisodes];
+      episodes = mergeUnique(cloudVoice, mergeUnique(store.get('local_voice', []), DATA.voiceEpisodes));
       selectEpisode(episodes[0], false);
     }
     if (cloudGal.length) {
-      galleryItems = [...cloudGal, ...DATA.gallery];
+      galleryItems = mergeUnique(cloudGal, mergeUnique(store.get('local_gallery', []), DATA.gallery));
       if (galleryInitialized) renderGallery();
     }
   }
@@ -1006,6 +1236,7 @@
   renderLibrary();
   renderBooks();
   selectEpisode(episodes[0], false);
+  go(location.hash.slice(1) || 'home');
 
   window.addEventListener('load', () => {
     hydrateFromCloud();

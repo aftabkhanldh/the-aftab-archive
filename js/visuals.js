@@ -1,18 +1,21 @@
 /* =====================================================================
    THE AFTAB ARCHIVE — CINEMATIC COSMIC VISUAL ENGINE
    1) 5.6s Big Bang Star Blast -> Extended Glowing Earth Zoom-Out Intro
-   2) Live Deep Universe: Spiral Galaxy + Side Nebulae + Frequent Asteroids
-      + 2 Distant Animated Mini Black Holes + Pause/Resume Battery Mode
-   3) 14-Style Deterministic High-Res Art Renderer for 36 Visual Artifacts
+   2) Live Deep Universe: Drifting Warm Nebulae + Spiral Galaxy + Orbiting
+      Cosmic Dust + Faint Orbital Arcs + Mini Black Holes + Battery Mode
+   3) 16-Style Deterministic High-Res Art Renderer for 100 Visual Artifacts
    ===================================================================== */
 window.ArchiveVisuals = (() => {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let galaxyPaused = false;
   let galaxyLoopFn = null;
   let galaxyDrawFn = null;
+  let activeIntroCleanup = null;
 
   /* ===============================================================
-     1. EXTENDED 5.6s BIG BANG -> EARTH TO DEEP UNIVERSE INTRO
+     1. IMAX-GRADE 5-ACT COSMIC INTRO:
+        Singularity Compression -> Big Bang Supernova & Warp ->
+        Procedural Earth Zoom-In & Horizon -> Title Climax -> Velvet Exit
      =============================================================== */
   function playCosmicIntro(forceReplay = false) {
     const overlay = document.getElementById('introOverlay');
@@ -21,182 +24,509 @@ window.ArchiveVisuals = (() => {
     const skipBtn = document.getElementById('introSkip');
     if (!overlay || !canvas) return;
 
-    if (reducedMotion || (!forceReplay && sessionStorage.getItem('aftab_intro_seen'))) {
+    if (activeIntroCleanup) {
+      activeIntroCleanup();
+      activeIntroCleanup = null;
+    }
+
+    if (reducedMotion && !forceReplay) {
       overlay.classList.add('done');
       return;
     }
 
-    overlay.classList.remove('done');
-    copy.classList.remove('show');
+    if (!forceReplay && sessionStorage.getItem('aftab_intro_seen')) {
+      overlay.classList.add('done');
+      return;
+    }
+
+    // Reset overlay & CSS animations cleanly for fresh start / replay
+    overlay.classList.remove('done', 'exiting');
+    if (copy) {
+      copy.classList.remove('show');
+      void copy.offsetWidth;
+    }
 
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let W = canvas.width = window.innerWidth * dpr;
-    let H = canvas.height = window.innerHeight * dpr;
-    let cx = W / 2, cy = H / 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    let W = 0, H = 0, cx = 0, cy = 0;
 
-    const particles = [];
-    for (let i = 0; i < 380; i++) {
+    function sizeCanvas() {
+      W = canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+      H = canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+      cx = W * 0.5;
+      cy = H * 0.5;
+    }
+    sizeCanvas();
+
+    // Act 1 inward gravitational filaments
+    const filaments = [];
+    for (let i = 0; i < 54; i++) {
+      filaments.push({
+        angle: (i / 54) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
+        dist: (0.24 + Math.random() * 0.42),
+        spin: 1.8 + Math.random() * 2.2,
+        thick: (0.8 + Math.random() * 1.4) * dpr,
+        warm: i % 3 !== 0
+      });
+    }
+
+    // Act 2 Supernova sparks
+    const sparks = [];
+    for (let i = 0; i < 420; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 0.7 + Math.pow(Math.random(), 1.75) * 14;
+      const speed = 1.2 + Math.pow(Math.random(), 1.65) * 16.5;
       const hPick = Math.random();
-      particles.push({
+      sparks.push({
         angle,
         speed,
         dist: 0,
-        size: (0.8 + Math.random() * 2.5) * dpr,
-        color: hPick > 0.78 ? '#9ec5ff' : hPick > 0.35 ? '#e6b277' : '#d67438',
-        alpha: 0.45 + Math.random() * 0.55
+        size: (0.9 + Math.random() * 2.5) * dpr,
+        color: hPick > 0.8 ? '#a8cbff' : hPick > 0.4 ? '#f5cc8b' : hPick > 0.15 ? '#d97a3a' : '#fff5e0',
+        alpha: 0.5 + Math.random() * 0.5
       });
     }
 
+    // Act 2-4 3D Warp & Deep-Space Stars
     const warpStars = [];
-    for (let i = 0; i < 200; i++) {
+    for (let i = 0; i < 240; i++) {
+      const x = (Math.random() - 0.5) * 2.2;
+      const y = (Math.random() - 0.5) * 2.2;
+      const z = Math.random() * 1100 + 80;
       warpStars.push({
-        x: (Math.random() - 0.5) * W * 1.8,
-        y: (Math.random() - 0.5) * H * 1.8,
-        z: Math.random() * 1100 + 100
+        x,
+        y,
+        z,
+        pz: z,
+        twinkle: Math.random() * Math.PI * 2,
+        warm: Math.random() > 0.65
       });
     }
 
-    const start = performance.now();
+    // Act 3-4 Rising golden micro-sparks & horizon dust
+    const motes = [];
+    for (let i = 0; i < 52; i++) {
+      motes.push({
+        x: Math.random(),
+        y: 0.25 + Math.random() * 0.75,
+        vy: 0.018 + Math.random() * 0.032,
+        vx: (Math.random() - 0.5) * 0.012,
+        size: (0.9 + Math.random() * 1.8) * dpr,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Act 3 Dark-side city-light clusters (normalized disk coordinates)
+    const cityLights = [
+      [0.34, 0.22], [0.41, 0.15], [0.46, 0.27], [0.28, 0.36],
+      [0.52, 0.08], [0.58, 0.18], [0.38, 0.44], [0.22, 0.28],
+      [0.62, -0.02], [0.48, -0.14], [0.31, -0.06], [0.55, 0.32]
+    ];
+
     let rafId = 0;
     let finished = false;
+    let reducedTimer = 0;
+    let titleShown = false;
+    let exitingStarted = false;
 
     function finish() {
       if (finished) return;
       finished = true;
       cancelAnimationFrame(rafId);
+      clearTimeout(reducedTimer);
+      window.removeEventListener('resize', sizeCanvas);
+      window.removeEventListener('keydown', onKey);
       sessionStorage.setItem('aftab_intro_seen', '1');
+      overlay.classList.remove('exiting');
       overlay.classList.add('done');
+      activeIntroCleanup = null;
     }
 
-    skipBtn.onclick = finish;
+    function onKey(e) {
+      if (e.key === 'Escape') finish();
+    }
 
-    function render(now) {
-      const t = (now - start) / 1000;
-      ctx.fillStyle = '#040303';
-      ctx.fillRect(0, 0, W, H);
+    activeIntroCleanup = () => {
+      finished = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(reducedTimer);
+      window.removeEventListener('resize', sizeCanvas);
+      window.removeEventListener('keydown', onKey);
+    };
 
-      /* PHASE 1 (0 - 0.9s): Singularity Core Pulsing */
-      if (t < 0.9) {
-        const p = t / 0.9;
-        const r = (4 + Math.sin(p * Math.PI * 3.5) * 3 + p * 14) * dpr;
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 13);
-        g.addColorStop(0, '#fff7e8');
-        g.addColorStop(0.22, 'rgba(227, 172, 114, 0.9)');
-        g.addColorStop(0.6, 'rgba(200, 116, 58, 0.28)');
-        g.addColorStop(1, 'transparent');
-        ctx.fillStyle = g;
+    if (skipBtn) skipBtn.onclick = finish;
+    window.addEventListener('resize', sizeCanvas);
+    window.addEventListener('keydown', onKey);
+
+    function drawProceduralEarth(ex, ey, earthR, tSec, alpha) {
+      if (earthR < 1 || alpha <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 1. Faint orbital light arc framing Earth
+      ctx.save();
+      ctx.translate(ex, ey);
+      ctx.rotate(-0.22);
+      ctx.strokeStyle = 'rgba(245, 204, 139, 0.22)';
+      ctx.lineWidth = 1.2 * dpr;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, earthR * 1.48, earthR * 0.44, 0, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Luminous Fresnel cyan-blue & warm golden atmospheric rim glow
+      const atmo = ctx.createRadialGradient(ex, ey, earthR * 0.86, ex, ey, earthR * 1.92);
+      atmo.addColorStop(0, 'rgba(135, 206, 255, 0.68)');
+      atmo.addColorStop(0.26, 'rgba(68, 148, 232, 0.34)');
+      atmo.addColorStop(0.58, 'rgba(243, 199, 142, 0.14)');
+      atmo.addColorStop(1, 'transparent');
+      ctx.fillStyle = atmo;
+      ctx.beginPath();
+      ctx.arc(ex, ey, earthR * 1.92, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Sunrise solar flare hugging upper-left limb
+      const sunX = ex - earthR * 0.68;
+      const sunY = ey - earthR * 0.62;
+      const flare = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, earthR * 0.95);
+      flare.addColorStop(0, 'rgba(255, 246, 224, 0.85)');
+      flare.addColorStop(0.28, 'rgba(245, 204, 139, 0.38)');
+      flare.addColorStop(1, 'transparent');
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, earthR * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 4. Deep sapphire-midnight ocean sphere
+      const ocean = ctx.createRadialGradient(
+        ex - earthR * 0.38,
+        ey - earthR * 0.34,
+        earthR * 0.06,
+        ex,
+        ey,
+        earthR
+      );
+      ocean.addColorStop(0, '#7dc8ff');
+      ocean.addColorStop(0.28, '#266eb8');
+      ocean.addColorStop(0.66, '#0b254a');
+      ocean.addColorStop(1, '#02060f');
+      ctx.fillStyle = ocean;
+      ctx.beginPath();
+      ctx.arc(ex, ey, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 5. Clipped interior: rotating continents, clouds, terminator & city lights
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ex, ey, earthR, 0, Math.PI * 2);
+      ctx.clip();
+
+      const rot = (tSec - 2.6) * earthR * 0.08;
+
+      // Stylized soft layered continents
+      ctx.fillStyle = 'rgba(116, 196, 152, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(ex - earthR * 0.25 + rot, ey - earthR * 0.14, earthR * 0.38, earthR * 0.19, 0.32, 0, Math.PI * 2);
+      ctx.ellipse(ex + earthR * 0.24 + rot * 0.85, ey + earthR * 0.16, earthR * 0.3, earthR * 0.16, -0.28, 0, Math.PI * 2);
+      ctx.ellipse(ex - earthR * 0.62 + rot * 0.9, ey + earthR * 0.22, earthR * 0.22, earthR * 0.14, 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Warm arid landmass highlight
+      ctx.fillStyle = 'rgba(218, 184, 128, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(ex - earthR * 0.16 + rot, ey - earthR * 0.12, earthR * 0.18, earthR * 0.09, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Translucent drifting cloud wisps
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(ex - earthR * 0.08 + rot * 1.25, ey - earthR * 0.38, earthR * 0.48, earthR * 0.085, 0.12, 0, Math.PI * 2);
+      ctx.ellipse(ex + earthR * 0.14 + rot * 1.1, ey + earthR * 0.06, earthR * 0.42, earthR * 0.07, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(ex - earthR * 0.28 + rot * 1.3, ey + earthR * 0.36, earthR * 0.34, earthR * 0.065, 0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Day/Night shadow terminator across lower-right hemisphere
+      const term = ctx.createLinearGradient(
+        ex - earthR * 0.6,
+        ey - earthR * 0.5,
+        ex + earthR * 0.72,
+        ey + earthR * 0.65
+      );
+      term.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      term.addColorStop(0.52, 'rgba(3, 6, 16, 0.25)');
+      term.addColorStop(0.76, 'rgba(2, 4, 12, 0.78)');
+      term.addColorStop(1, 'rgba(1, 2, 7, 0.94)');
+      ctx.fillStyle = term;
+      ctx.fillRect(ex - earthR, ey - earthR, earthR * 2, earthR * 2);
+
+      // Twinkling golden city-light clusters on night side
+      for (let i = 0; i < cityLights.length; i++) {
+        const [lx, ly] = cityLights[i];
+        const px = ex + lx * earthR + rot * 0.25;
+        const py = ey + ly * earthR;
+        const tw = 0.45 + 0.55 * Math.sin(tSec * 3.2 + i * 1.7);
+        ctx.fillStyle = `rgba(255, 212, 130, ${0.72 * tw})`;
+        const cSz = Math.max(1, earthR * 0.015);
         ctx.beginPath();
-        ctx.arc(cx, cy, r * 13, 0, Math.PI * 2);
+        ctx.arc(px, py, cSz, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      /* PHASE 2 (0.9s+): BIG BANG STAR BLAST + DOUBLE SHOCKWAVE */
-      if (t >= 0.9) {
-        const bt = t - 0.9;
-        const flashAlpha = Math.max(0, 1 - bt * 1.65);
+      // Crisp inner Fresnel horizon arc
+      const rim = ctx.createRadialGradient(ex, ey, earthR * 0.84, ex, ey, earthR);
+      rim.addColorStop(0, 'transparent');
+      rim.addColorStop(0.72, 'rgba(120, 200, 255, 0.16)');
+      rim.addColorStop(1, 'rgba(210, 238, 255, 0.72)');
+      ctx.fillStyle = rim;
+      ctx.fillRect(ex - earthR, ey - earthR, earthR * 2, earthR * 2);
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // Reduced-motion calm static version
+    if (reducedMotion) {
+      ctx.fillStyle = '#040202';
+      ctx.fillRect(0, 0, W, H);
+      for (const s of warpStars) {
+        const sx = cx + s.x * W * 0.45;
+        const sy = cy + s.y * H * 0.45;
+        ctx.fillStyle = s.warm ? 'rgba(243, 199, 142, 0.6)' : 'rgba(241, 233, 220, 0.55)';
+        ctx.fillRect(sx, sy, 1.4 * dpr, 1.4 * dpr);
+      }
+      drawProceduralEarth(cx, H * 0.72, Math.min(W, H) * 0.28, 4.5, 0.95);
+      if (copy) copy.classList.add('show');
+      reducedTimer = setTimeout(() => {
+        overlay.classList.add('exiting');
+        reducedTimer = setTimeout(finish, 800);
+      }, 2400);
+      return;
+    }
+
+    const start = performance.now();
+
+    function render(now) {
+      if (finished) return;
+      const t = Math.max(0, (now - start) / 1000);
+      const minDim = Math.min(W, H);
+
+      ctx.fillStyle = '#040202';
+      ctx.fillRect(0, 0, W, H);
+
+      /* ACT 1 (0.0s - 1.1s): SINGULARITY COMPRESSION */
+      if (t < 1.1) {
+        const p = t / 1.1;
+        const easeIn = p * p;
+
+        // Contracting spacetime lensing rings
+        for (let k = 0; k < 3; k++) {
+          const ringP = Math.max(0, 1 - p * (0.85 + k * 0.15));
+          const ringR = Math.max(2, minDim * (0.34 - k * 0.08) * ringP);
+          ctx.strokeStyle = k === 0
+            ? `rgba(245, 204, 139, ${0.22 + easeIn * 0.45})`
+            : `rgba(158, 197, 255, ${0.14 + easeIn * 0.25})`;
+          ctx.lineWidth = (1.1 + easeIn * 1.4) * dpr;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Violent inward-spiraling energy filaments
+        for (const f of filaments) {
+          const pull = Math.max(0.02, 1 - Math.pow(p, 1.35));
+          const ang = f.angle + p * f.spin;
+          const rOuter = minDim * f.dist * pull;
+          const rInner = Math.max(2, rOuter * 0.58);
+          ctx.strokeStyle = f.warm
+            ? `rgba(243, 199, 142, ${0.25 + p * 0.6})`
+            : `rgba(148, 188, 255, ${0.18 + p * 0.45})`;
+          ctx.lineWidth = f.thick;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
+          ctx.lineTo(cx + Math.cos(ang + 0.18) * rInner, cy + Math.sin(ang + 0.18) * rInner);
+          ctx.stroke();
+        }
+
+        // Incandescent pulsing singularity core
+        const pulse = 1 + Math.sin(p * Math.PI * 5) * 0.22;
+        const coreR = Math.max(2, (5 + easeIn * 24) * pulse * dpr);
+        const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR * 9);
+        cg.addColorStop(0, '#fffcf2');
+        cg.addColorStop(0.18, 'rgba(245, 204, 139, 0.95)');
+        cg.addColorStop(0.45, 'rgba(200, 116, 58, 0.42)');
+        cg.addColorStop(1, 'transparent');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* ACT 2 (1.1s+): BIG BANG SUPERNOVA BLAST, SHOCKWAVES & 3D WARP */
+      if (t >= 1.1) {
+        const bt = t - 1.1;
+
+        // Warm golden-amber & midnight-indigo nebula clouds fading in gently
+        if (t >= 1.65) {
+          const nebAlpha = Math.min(1, (t - 1.65) / 1.8);
+          const neb1 = ctx.createRadialGradient(W * 0.22, H * 0.34, 0, W * 0.22, H * 0.34, minDim * 0.72);
+          neb1.addColorStop(0, `rgba(200, 116, 58, ${0.16 * nebAlpha})`);
+          neb1.addColorStop(0.5, `rgba(130, 68, 42, ${0.08 * nebAlpha})`);
+          neb1.addColorStop(1, 'transparent');
+          ctx.fillStyle = neb1;
+          ctx.fillRect(0, 0, W, H);
+
+          const neb2 = ctx.createRadialGradient(W * 0.82, H * 0.62, 0, W * 0.82, H * 0.62, minDim * 0.75);
+          neb2.addColorStop(0, `rgba(74, 88, 165, ${0.15 * nebAlpha})`);
+          neb2.addColorStop(0.5, `rgba(92, 62, 132, ${0.08 * nebAlpha})`);
+          neb2.addColorStop(1, 'transparent');
+          ctx.fillStyle = neb2;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // 3D Warp-speed starfield (hyperspace streaks -> decelerating into calm stars)
+        const warpSpeed = bt < 1.5
+          ? 24
+          : Math.max(0.75, 24 * Math.exp(-(bt - 1.5) * 1.45));
+        const streakMix = Math.min(1, Math.max(0, (warpSpeed - 1.5) / 16));
+
+        for (const s of warpStars) {
+          s.pz = s.z;
+          s.z -= warpSpeed;
+          if (s.z <= 12) {
+            s.z = 1100;
+            s.pz = 1100;
+          }
+          const fov = minDim * 0.42;
+          const sx = cx + (s.x / s.z) * fov * 2.1;
+          const sy = cy + (s.y / s.z) * fov * 2.1;
+          const px = cx + (s.x / s.pz) * fov * 2.1;
+          const py = cy + (s.y / s.pz) * fov * 2.1;
+          const depthAlpha = Math.min(1, (1 - s.z / 1100) * 1.15);
+          const tw = 0.65 + 0.35 * Math.sin(t * 2.4 + s.twinkle);
+
+          if (streakMix > 0.08) {
+            ctx.strokeStyle = s.warm
+              ? `rgba(245, 204, 139, ${depthAlpha * 0.85})`
+              : `rgba(225, 236, 255, ${depthAlpha * 0.85})`;
+            ctx.lineWidth = Math.max(0.8, (1 - s.z / 1100) * 2.4) * dpr;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.stroke();
+          } else {
+            const sz = Math.max(0.9, (1 - s.z / 1100) * 2.5) * dpr;
+            ctx.fillStyle = s.warm
+              ? `rgba(243, 199, 142, ${depthAlpha * tw})`
+              : `rgba(241, 233, 220, ${depthAlpha * tw})`;
+            ctx.fillRect(sx, sy, sz, sz);
+          }
+        }
+
+        // Core supernova flash
+        const flashAlpha = Math.max(0, 1 - bt * 1.35);
         if (flashAlpha > 0) {
-          const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.72);
-          fg.addColorStop(0, `rgba(255, 244, 224, ${flashAlpha})`);
-          fg.addColorStop(0.35, `rgba(227, 172, 114, ${flashAlpha * 0.62})`);
+          const fg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.78);
+          fg.addColorStop(0, `rgba(255, 249, 235, ${flashAlpha})`);
+          fg.addColorStop(0.28, `rgba(245, 204, 139, ${flashAlpha * 0.72})`);
+          fg.addColorStop(0.62, `rgba(200, 116, 58, ${flashAlpha * 0.25})`);
           fg.addColorStop(1, 'transparent');
           ctx.fillStyle = fg;
           ctx.fillRect(0, 0, W, H);
         }
 
-        for (let ring = 0; ring < 2; ring++) {
-          const ringR = Math.max(0, (bt - ring * 0.22)) * Math.min(W, H) * 0.68;
-          const ringAlpha = Math.max(0, 0.72 - bt * 0.36);
-          if (ringAlpha > 0 && ringR > 0) {
-            ctx.strokeStyle = ring === 0
-              ? `rgba(227, 172, 114, ${ringAlpha})`
-              : `rgba(140, 188, 255, ${ringAlpha * 0.55})`;
-            ctx.lineWidth = (2.5 - ring) * dpr;
+        // Dramatic horizontal anamorphic cinematic lens-flare streak
+        const flareAlpha = Math.max(0, 0.92 - bt * 0.65);
+        if (flareAlpha > 0) {
+          const lg = ctx.createLinearGradient(0, cy, W, cy);
+          lg.addColorStop(0, 'transparent');
+          lg.addColorStop(0.25, `rgba(245, 204, 139, ${flareAlpha * 0.35})`);
+          lg.addColorStop(0.5, `rgba(255, 248, 232, ${flareAlpha})`);
+          lg.addColorStop(0.75, `rgba(170, 210, 255, ${flareAlpha * 0.35})`);
+          lg.addColorStop(1, 'transparent');
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, cy - 2.2 * dpr, W, 4.4 * dpr);
+        }
+
+        // 3 volumetric plasma shockwave rings
+        const ringColors = [
+          'rgba(255, 234, 190,',
+          'rgba(218, 128, 62,',
+          'rgba(138, 116, 210,'
+        ];
+        for (let ring = 0; ring < 3; ring++) {
+          const rAge = bt - ring * 0.18;
+          if (rAge <= 0) continue;
+          const ringR = Math.max(1, rAge * Math.max(W, H) * 0.56);
+          const ringAlpha = Math.max(0, 0.76 - rAge * 0.34);
+          if (ringAlpha > 0) {
+            ctx.strokeStyle = `${ringColors[ring]} ${ringAlpha})`;
+            ctx.lineWidth = Math.max(0.8, (3.6 - ring * 0.9) * dpr);
             ctx.beginPath();
             ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
             ctx.stroke();
           }
         }
 
-        for (const p of particles) {
-          p.dist += p.speed * dpr * Math.max(0.22, 1.25 - bt * 0.28);
-          const x = cx + Math.cos(p.angle) * p.dist;
-          const y = cy + Math.sin(p.angle) * p.dist;
-          ctx.globalAlpha = Math.max(0, p.alpha * (1 - bt * 0.16));
-          ctx.fillStyle = p.color;
-          ctx.fillRect(x, y, p.size, p.size);
+        // 420 incandescent star-blast sparks
+        if (bt < 3.6) {
+          for (const sp of sparks) {
+            sp.dist += sp.speed * dpr * Math.max(0.14, 1.32 - bt * 0.3);
+            const sx = cx + Math.cos(sp.angle) * sp.dist;
+            const sy = cy + Math.sin(sp.angle) * sp.dist;
+            ctx.globalAlpha = Math.max(0, sp.alpha * (1 - bt * 0.28));
+            ctx.fillStyle = sp.color;
+            ctx.fillRect(sx, sy, sp.size, sp.size);
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.globalAlpha = 1;
       }
 
-      /* PHASE 3 (1.7s - 5.6s): EXTENDED GLOWING EARTH PULLING BACK INTO DEEP COSMOS */
-      if (t >= 1.7) {
-        const et = t - 1.7;
-        if (et > 0.75) copy.classList.add('show');
+      /* ACT 3 & 4 (2.6s - 7.2s): PROCEDURAL EARTH ZOOM-IN, HORIZON & LIVING FRAME */
+      if (t >= 2.6) {
+        const et = t - 2.6;
+        const zoomProgress = Math.min(1, et / 2.6);
+        const easeOut = 1 - Math.pow(1 - zoomProgress, 3);
+        const earthScale = 0.07 + 0.93 * easeOut;
 
-        // 3D Starfield Warp Speed
-        for (const s of warpStars) {
-          s.z -= 9.5;
-          if (s.z <= 12) s.z = 1100;
-          const sx = cx + (s.x / s.z) * 300;
-          const sy = cy + (s.y / s.z) * 300;
-          const size = Math.max(0.9, (1 - s.z / 1100) * 3.3) * dpr;
-          ctx.fillStyle = 'rgba(241, 233, 220, 0.85)';
-          ctx.fillRect(sx, sy, size, size);
+        // Glide smoothly from center down to lower horizon so title commands the sky above
+        const targetY = H * (window.innerWidth < 640 ? 0.72 : 0.74);
+        const earthY = cy + (targetY - cy) * easeOut;
+        const baseRadius = Math.min(W * 0.44, H * 0.34);
+        const earthR = Math.max(2, baseRadius * earthScale);
+        const earthAlpha = Math.min(1, et * 1.15);
+
+        drawProceduralEarth(cx, earthY, earthR, t, earthAlpha);
+
+        // Rising golden micro-sparks around title & Earth horizon
+        for (const m of motes) {
+          m.y -= m.vy * 0.016;
+          m.x += m.vx * 0.016;
+          if (m.y < 0.05) {
+            m.y = 0.96;
+            m.x = Math.random();
+          }
+          const mx = m.x * W;
+          const my = m.y * H;
+          const ma = Math.min(0.65, et * 0.35) * (0.45 + 0.55 * Math.sin(t * 2.2 + m.phase));
+          ctx.fillStyle = `rgba(245, 204, 139, ${ma})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, m.size, 0, Math.PI * 2);
+          ctx.fill();
         }
-
-        // Earth smoothly zooms out across 3.9 seconds into the Pale Blue Dot
-        const earthScale = Math.max(0.05, 1.08 - et * 0.26);
-        const earthR = Math.min(W, H) * 0.19 * earthScale;
-        const earthAlpha = Math.min(1, et * 1.4) * Math.max(0.18, 1 - Math.max(0, et - 2.6) * 0.55);
-
-        ctx.save();
-        ctx.globalAlpha = earthAlpha;
-
-        // Atmospheric blue-gold halo
-        const atmo = ctx.createRadialGradient(cx, cy, earthR * 0.85, cx, cy, earthR * 2.05);
-        atmo.addColorStop(0, 'rgba(100, 182, 255, 0.62)');
-        atmo.addColorStop(0.45, 'rgba(62, 130, 215, 0.2)');
-        atmo.addColorStop(1, 'transparent');
-        ctx.fillStyle = atmo;
-        ctx.beginPath();
-        ctx.arc(cx, cy, earthR * 2.05, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Planet sphere
-        const planet = ctx.createRadialGradient(cx - earthR * 0.34, cy - earthR * 0.3, earthR * 0.08, cx, cy, earthR);
-        planet.addColorStop(0, '#78c4ff');
-        planet.addColorStop(0.44, '#1f5e9e');
-        planet.addColorStop(0.82, '#091d3b');
-        planet.addColorStop(1, '#030710');
-        ctx.fillStyle = planet;
-        ctx.beginPath();
-        ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Gently rotating continent & cloud wisps
-        const drift = et * earthR * 0.14;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.fillStyle = 'rgba(128, 214, 168, 0.32)';
-        ctx.beginPath();
-        ctx.ellipse(cx - earthR * 0.22 + drift, cy - earthR * 0.12, earthR * 0.36, earthR * 0.18, 0.35, 0, Math.PI * 2);
-        ctx.ellipse(cx + earthR * 0.26 + drift * 0.8, cy + earthR * 0.2, earthR * 0.28, earthR * 0.15, -0.25, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-        ctx.beginPath();
-        ctx.ellipse(cx - earthR * 0.05 + drift * 1.15, cy - earthR * 0.36, earthR * 0.44, earthR * 0.09, 0.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        ctx.restore();
       }
 
-      if (t < 5.6) {
+      /* ACT 4 TRIGGER: LUXURY TITLE REVEAL */
+      if (t >= 3.85 && !titleShown) {
+        titleShown = true;
+        if (copy) copy.classList.add('show');
+      }
+
+      /* ACT 5 (7.2s - 8.0s): VELVET ZOOM-THROUGH EXIT */
+      if (t >= 7.2 && !exitingStarted) {
+        exitingStarted = true;
+        overlay.classList.add('exiting');
+      }
+
+      if (t < 8.0) {
         rafId = requestAnimationFrame(render);
       } else {
         finish();
@@ -207,33 +537,35 @@ window.ArchiveVisuals = (() => {
   }
 
   /* ===============================================================
-     2. LIVE DEEP UNIVERSE: SPIRAL GALAXY + SIDE NEBULAE + ASTEROIDS
-        + 2 DISTANT MINI BLACK HOLES (EVENT HORIZONS) + BATTERY TOGGLE
+     2. LIVE DEEP UNIVERSE: DRIFTING WARM NEBULAE + SPIRAL GALAXY
+        + ORBITING COSMIC DUST + FAINT ORBITAL ARC + BATTERY TOGGLE
      =============================================================== */
   function initGalaxy() {
     const c = document.getElementById('sky');
     if (!c) return;
     const g = c.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
-    let W, H, arms = [], stars = [], asteroids = [];
+    let W, H, arms = [], stars = [], dust = [], asteroids = [];
     let mx = 0, my = 0, tx = 0, ty = 0, t = 0;
+    let rafId = 0;
 
     galaxyPaused = localStorage.getItem('aftab_galaxy_paused') === '1';
 
     function build() {
-      W = c.width = window.innerWidth * dpr;
-      H = c.height = window.innerHeight * dpr;
-      const count = window.innerWidth < 720 ? 640 : 1280;
+      W = c.width = Math.floor(window.innerWidth * dpr);
+      H = c.height = Math.floor(window.innerHeight * dpr);
+      const count = window.innerWidth < 720 ? 580 : 1150;
       arms = [];
       stars = [];
+      dust = [];
       for (let i = 0; i < count; i++) {
         const r = Math.pow(Math.random(), 0.72) * 0.54;
         const arm = i % 3;
         const angle = r * 9.2 + arm * ((Math.PI * 2) / 3) + (Math.random() - 0.5) * 0.58;
         arms.push({ r, a: angle, z: Math.random(), h: Math.random() });
       }
-      for (let i = 0; i < 210; i++) {
+      for (let i = 0; i < 190; i++) {
         stars.push({
           x: Math.random() * W,
           y: Math.random() * H,
@@ -241,116 +573,185 @@ window.ArchiveVisuals = (() => {
           s: Math.random() * 1.45 + 0.35
         });
       }
+      // Subtle orbiting / drifting cosmic dust motes with depth parallax
+      const dustCount = window.innerWidth < 720 ? 34 : 60;
+      for (let i = 0; i < dustCount; i++) {
+        dust.push({
+          r: 0.12 + Math.random() * 0.48,
+          a: Math.random() * Math.PI * 2,
+          spd: (0.014 + Math.random() * 0.025) * (Math.random() > 0.2 ? 1 : -1),
+          size: (0.8 + Math.random() * 1.8) * dpr,
+          depth: 0.5 + Math.random() * 1.3,
+          alpha: 0.14 + Math.random() * 0.28,
+          warm: Math.random() > 0.32
+        });
+      }
     }
 
     function spawnAsteroid() {
       const fromRight = Math.random() > 0.55;
-      const speed = (5.5 + Math.random() * 6.5) * dpr;
+      const speed = (5.2 + Math.random() * 5.8) * dpr;
       const angle = fromRight ? (Math.PI * 0.72 + Math.random() * 0.22) : (Math.PI * 0.12 + Math.random() * 0.22);
       asteroids.push({
         x: fromRight ? W * (0.45 + Math.random() * 0.6) : Math.random() * W * 0.7,
-        y: Math.random() * H * 0.55,
+        y: Math.random() * H * 0.52,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        len: (28 + Math.random() * 44) * dpr,
-        thick: (1.1 + Math.random() * 1.4) * dpr,
+        len: (26 + Math.random() * 40) * dpr,
+        thick: (1.0 + Math.random() * 1.2) * dpr,
         life: 1,
-        hue: Math.random() > 0.35 ? '#f5cfa0' : '#b7d4ff'
+        hue: Math.random() > 0.35 ? '#f3c78e' : '#b7d4ff'
       });
     }
 
     function drawMiniBlackHole(bx, by, radius, rotOffset) {
       g.save();
       g.translate(bx, by);
-      // Gravitational lensing outer aura
       const aura = g.createRadialGradient(0, 0, radius * 0.9, 0, 0, radius * 3.8);
-      aura.addColorStop(0, 'rgba(232, 168, 102, 0.36)');
-      aura.addColorStop(0.45, 'rgba(200, 116, 58, 0.14)');
+      aura.addColorStop(0, 'rgba(232, 168, 102, 0.32)');
+      aura.addColorStop(0.45, 'rgba(200, 116, 58, 0.12)');
       aura.addColorStop(1, 'transparent');
       g.fillStyle = aura;
       g.beginPath();
       g.arc(0, 0, radius * 3.8, 0, Math.PI * 2);
       g.fill();
 
-      // Rotating accretion disk
       g.rotate(rotOffset);
       for (let k = 0; k < 3; k++) {
         const ringR = radius * (1.7 + k * 0.42);
         const startA = t * (0.7 + k * 0.25) + k;
-        g.strokeStyle = k === 0 ? 'rgba(255, 224, 178, 0.52)' : 'rgba(200, 116, 58, 0.28)';
-        g.lineWidth = (1.6 - k * 0.35) * dpr;
+        g.strokeStyle = k === 0 ? 'rgba(255, 224, 178, 0.48)' : 'rgba(200, 116, 58, 0.24)';
+        g.lineWidth = (1.5 - k * 0.35) * dpr;
         g.beginPath();
         g.ellipse(0, 0, ringR, ringR * 0.32, 0, startA, startA + Math.PI * 1.65);
         g.stroke();
       }
 
-      // Pitch-black Event Horizon Shadow + Photon Ring
       g.fillStyle = '#030202';
       g.beginPath();
       g.arc(0, 0, radius, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = 'rgba(255, 224, 178, 0.72)';
-      g.lineWidth = 1.1 * dpr;
+      g.strokeStyle = 'rgba(255, 224, 178, 0.68)';
+      g.lineWidth = 1.05 * dpr;
       g.stroke();
       g.restore();
     }
 
     function draw() {
-      mx += (tx - mx) * 0.06;
-      my += (ty - my) * 0.06;
+      mx += (tx - mx) * 0.05;
+      my += (ty - my) * 0.05;
 
       g.clearRect(0, 0, W, H);
       const m = Math.min(W, H);
-      const cx = W * 0.5 + mx * 26 * dpr;
-      const cy = H * 0.42 + my * 22 * dpr;
+      const cx = W * 0.5 + mx * 24 * dpr;
+      const cy = H * 0.42 + my * 20 * dpr;
 
-      /* SIDE COSMIC NEBULA CLOUDS */
-      const nebLeft = g.createRadialGradient(W * 0.1 + mx * 18 * dpr, H * 0.32 + my * 14 * dpr, 0, W * 0.1, H * 0.32, m * 0.58);
-      nebLeft.addColorStop(0, 'rgba(72, 102, 176, 0.14)');
-      nebLeft.addColorStop(0.5, 'rgba(138, 76, 52, 0.06)');
-      nebLeft.addColorStop(1, 'transparent');
-      g.fillStyle = nebLeft;
+      /* SLOW-MOVING TRANSLUCENT COSMIC NEBULA CLOUDS */
+      const drift1X = Math.sin(t * 0.14) * W * 0.045;
+      const drift1Y = Math.cos(t * 0.11) * H * 0.035;
+      const nebWarm = g.createRadialGradient(
+        W * 0.16 + drift1X + mx * 16 * dpr,
+        H * 0.30 + drift1Y + my * 12 * dpr,
+        0,
+        W * 0.16 + drift1X,
+        H * 0.30 + drift1Y,
+        m * 0.66
+      );
+      nebWarm.addColorStop(0, 'rgba(200, 116, 58, 0.12)');
+      nebWarm.addColorStop(0.45, 'rgba(138, 76, 52, 0.065)');
+      nebWarm.addColorStop(1, 'transparent');
+      g.fillStyle = nebWarm;
       g.fillRect(0, 0, W, H);
 
-      const nebRight = g.createRadialGradient(W * 0.88 - mx * 16 * dpr, H * 0.68 - my * 14 * dpr, 0, W * 0.88, H * 0.68, m * 0.62);
-      nebRight.addColorStop(0, 'rgba(200, 116, 58, 0.15)');
-      nebRight.addColorStop(0.45, 'rgba(92, 66, 134, 0.09)');
-      nebRight.addColorStop(1, 'transparent');
-      g.fillStyle = nebRight;
+      const drift2X = Math.cos(t * 0.12) * W * 0.04;
+      const drift2Y = Math.sin(t * 0.15) * H * 0.04;
+      const nebPlum = g.createRadialGradient(
+        W * 0.84 + drift2X - mx * 16 * dpr,
+        H * 0.66 + drift2Y - my * 12 * dpr,
+        0,
+        W * 0.84 + drift2X,
+        H * 0.66 + drift2Y,
+        m * 0.68
+      );
+      nebPlum.addColorStop(0, 'rgba(92, 66, 134, 0.11)');
+      nebPlum.addColorStop(0.48, 'rgba(72, 102, 176, 0.06)');
+      nebPlum.addColorStop(1, 'transparent');
+      g.fillStyle = nebPlum;
+      g.fillRect(0, 0, W, H);
+
+      const nebAmber = g.createRadialGradient(
+        W * 0.52 - drift1X * 0.6,
+        H * 0.78 + drift2Y * 0.5,
+        0,
+        W * 0.52 - drift1X * 0.6,
+        H * 0.78 + drift2Y * 0.5,
+        m * 0.52
+      );
+      nebAmber.addColorStop(0, 'rgba(243, 199, 142, 0.08)');
+      nebAmber.addColorStop(0.55, 'rgba(155, 88, 42, 0.04)');
+      nebAmber.addColorStop(1, 'transparent');
+      g.fillStyle = nebAmber;
       g.fillRect(0, 0, W, H);
 
       /* GALACTIC CORE GLOW */
-      const gl = g.createRadialGradient(cx, cy, 0, cx, cy, m * 0.5);
-      gl.addColorStop(0, 'rgba(227, 172, 114, 0.22)');
-      gl.addColorStop(0.4, 'rgba(200, 116, 58, 0.08)');
+      const gl = g.createRadialGradient(cx, cy, 0, cx, cy, m * 0.52);
+      gl.addColorStop(0, 'rgba(243, 199, 142, 0.18)');
+      gl.addColorStop(0.42, 'rgba(200, 116, 58, 0.07)');
       gl.addColorStop(1, 'transparent');
       g.fillStyle = gl;
       g.fillRect(0, 0, W, H);
 
+      /* FAINT CELESTIAL ORBITAL RING ARCS */
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(-0.18);
+      g.strokeStyle = 'rgba(243, 199, 142, 0.065)';
+      g.lineWidth = 1 * dpr;
+      g.beginPath();
+      g.ellipse(0, 0, m * 0.56, m * 0.21, 0, t * 0.05, t * 0.05 + Math.PI * 1.42);
+      g.stroke();
+      g.strokeStyle = 'rgba(158, 197, 255, 0.045)';
+      g.beginPath();
+      g.ellipse(0, 0, m * 0.72, m * 0.27, 0.14, -t * 0.035, -t * 0.035 + Math.PI * 1.15);
+      g.stroke();
+      g.restore();
+
       /* DEEP BACKGROUND STARS */
       for (const s of stars) {
-        g.globalAlpha = 0.24 + 0.6 * Math.abs(Math.sin(t * 0.85 + s.p));
+        g.globalAlpha = 0.22 + 0.58 * Math.abs(Math.sin(t * 0.85 + s.p));
         g.fillStyle = '#f1e9dc';
         g.fillRect(s.x + mx * s.s * 8 * dpr, s.y + my * s.s * 8 * dpr, s.s * dpr, s.s * dpr);
       }
 
       /* 2 DISTANT MINI BLACK HOLES (EVENT HORIZONS) ON OPPOSITE SIDES */
-      drawMiniBlackHole(W * 0.12 + mx * 12 * dpr, H * 0.24 + my * 10 * dpr, Math.max(8, m * 0.015), -0.35);
-      drawMiniBlackHole(W * 0.88 + mx * 15 * dpr, H * 0.76 + my * 12 * dpr, Math.max(10, m * 0.019), 0.28);
+      drawMiniBlackHole(W * 0.12 + mx * 12 * dpr, H * 0.24 + my * 10 * dpr, Math.max(8, m * 0.014), -0.35);
+      drawMiniBlackHole(W * 0.88 + mx * 15 * dpr, H * 0.76 + my * 12 * dpr, Math.max(10, m * 0.018), 0.28);
 
       /* ROTATING 3-ARM SPIRAL GALAXY */
       for (const p of arms) {
-        const a = p.a + t * 0.055 * (1.25 - p.r * 1.55);
+        const a = p.a + t * 0.05 * (1.25 - p.r * 1.55);
         const x = cx + Math.cos(a) * p.r * m * 1.55;
         const y = cy + Math.sin(a) * p.r * m * 0.58 * 1.55;
-        g.globalAlpha = 0.28 + 0.65 * (1 - p.r * 1.5);
-        g.fillStyle = p.h > 0.82 ? '#b6c8ff' : p.h > 0.4 ? '#e3ac72' : '#c8743a';
-        const sz = (0.9 + p.z * 1.65) * dpr;
+        g.globalAlpha = 0.26 + 0.62 * (1 - p.r * 1.5);
+        g.fillStyle = p.h > 0.82 ? '#b6c8ff' : p.h > 0.4 ? '#f3c78e' : '#c8743a';
+        const sz = (0.9 + p.z * 1.6) * dpr;
         g.fillRect(x, y, sz, sz);
       }
 
-      /* INCREASED SHOOTING ASTEROIDS / METEORS */
-      if (!galaxyPaused && asteroids.length < 5 && Math.random() < 0.032) {
+      /* ORBITING / DRIFTING COSMIC DUST PARTICLES */
+      for (const d of dust) {
+        const a = d.a + t * d.spd;
+        const x = cx + Math.cos(a) * d.r * m * 1.35 + mx * d.depth * 20 * dpr;
+        const y = cy + Math.sin(a) * d.r * m * 0.65 + my * d.depth * 16 * dpr;
+        g.globalAlpha = d.alpha * (0.65 + 0.35 * Math.sin(t * 1.4 + d.a));
+        g.fillStyle = d.warm ? '#f3c78e' : '#b7c9f2';
+        g.beginPath();
+        g.arc(x, y, d.size, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      /* RARE DELICATE SHOOTING STARS / METEORS */
+      if (!galaxyPaused && !document.hidden && asteroids.length < 3 && Math.random() < 0.016) {
         spawnAsteroid();
       }
       for (let i = asteroids.length - 1; i >= 0; i--) {
@@ -368,7 +769,7 @@ window.ArchiveVisuals = (() => {
         grad.addColorStop(0, a.hue);
         grad.addColorStop(1, 'transparent');
 
-        g.globalAlpha = Math.min(0.9, a.life * 1.1);
+        g.globalAlpha = Math.min(0.82, a.life);
         g.strokeStyle = grad;
         g.lineWidth = a.thick;
         g.beginPath();
@@ -376,24 +777,41 @@ window.ArchiveVisuals = (() => {
         g.lineTo(tailX, tailY);
         g.stroke();
 
-        // Glowing asteroid head
         g.fillStyle = '#fff5e4';
         g.beginPath();
-        g.arc(a.x, a.y, a.thick * 0.9, 0, Math.PI * 2);
+        g.arc(a.x, a.y, a.thick * 0.85, 0, Math.PI * 2);
         g.fill();
       }
       g.globalAlpha = 1;
     }
 
     function loop() {
-      if (galaxyPaused || reducedMotion) return;
+      if (galaxyPaused || reducedMotion || document.hidden) {
+        rafId = 0;
+        return;
+      }
       t += 0.016;
       draw();
-      requestAnimationFrame(loop);
+      rafId = requestAnimationFrame(loop);
     }
 
-    galaxyLoopFn = loop;
+    galaxyLoopFn = () => {
+      if (!rafId && !galaxyPaused && !reducedMotion && !document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
     galaxyDrawFn = draw;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!galaxyPaused && !reducedMotion) {
+        galaxyLoopFn();
+      }
+    });
 
     window.addEventListener('pointermove', e => {
       tx = e.clientX / window.innerWidth - 0.5;
@@ -403,7 +821,7 @@ window.ArchiveVisuals = (() => {
 
     build();
     draw();
-    if (!galaxyPaused && !reducedMotion) loop();
+    if (!galaxyPaused && !reducedMotion && !document.hidden) loop();
   }
 
   function toggleGalaxy() {
@@ -678,6 +1096,50 @@ window.ArchiveVisuals = (() => {
         ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
+    } else if (type === 'dna') {
+      // Double helix of evolution & biological code
+      const steps = 38;
+      const amp = h * 0.24;
+      const phase = rand() * Math.PI;
+      for (let i = 0; i < steps; i++) {
+        const p = i / (steps - 1);
+        const x = w * 0.14 + p * (w * 0.72);
+        const y1 = cy + Math.sin(p * Math.PI * 3.2 + phase) * amp;
+        const y2 = cy + Math.sin(p * Math.PI * 3.2 + phase + Math.PI) * amp;
+        ctx.strokeStyle = 'rgba(243, 199, 142, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x, y2);
+        ctx.stroke();
+
+        ctx.fillStyle = i % 2 === 0 ? '#f3c78e' : '#9ec5ff';
+        ctx.beginPath();
+        ctx.arc(x, y1, 3.2, 0, Math.PI * 2);
+        ctx.arc(x, y2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (type === 'clock') {
+      // Relativistic spacetime rings & arrow of time
+      for (let k = 0; k < 4; k++) {
+        const rr = h * (0.14 + k * 0.075);
+        ctx.strokeStyle = k % 2 === 0 ? 'rgba(243, 199, 142, 0.45)' : 'rgba(200, 116, 58, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rr, k * 0.6, k * 0.6 + Math.PI * 1.55);
+        ctx.stroke();
+      }
+      const ang = rand() * Math.PI * 2;
+      ctx.strokeStyle = '#f3c78e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(ang) * h * 0.28, cy + Math.sin(ang) * h * 0.28);
+      ctx.stroke();
+      ctx.fillStyle = '#fff2dc';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       // Entropy Arrow
       for (let i = 0; i < 200; i++) {
