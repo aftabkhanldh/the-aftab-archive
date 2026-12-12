@@ -23,7 +23,6 @@
   const CFG = window.ARCHIVE_CONFIG;
   const DB = window.ArchiveBackend;
   const VIS = window.ArchiveVisuals;
-  const I18N = window.ArchiveI18n;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function mergeUnique(primary, secondary) {
@@ -124,7 +123,7 @@
     gBtn.onclick = () => {
       const nowRunning = VIS.toggleGalaxy();
       syncGBtn();
-      showToast(nowRunning ? I18N.t('toastGalaxyOn') : I18N.t('toastGalaxyOff'));
+      showToast(nowRunning ? 'Live Universe chalu ✦' : 'Galaxy band (battery bachegi)');
     };
   }
 
@@ -137,34 +136,29 @@
   }
 
   /* ===============================================================
-     2. SPA ROUTER & BILINGUAL (EN / HI) NAVIGATION
+     2. SPA ROUTER (DESKTOP TOP NAV + MOBILE APP BOTTOM TABS)
      =============================================================== */
-  let activeRoute = 'home';
+  const NAV_ITEMS = [
+    ['home', '⌂', 'Home'],
+    ['library', '❖', 'Library'],
+    ['gallery', '✦', 'Gallery'],
+    ['voice', '♫', 'Voice'],
+    ['ai', '✳', 'Aftab AI'],
+    ['connect', '✉', 'Connect']
+  ];
 
-  function renderNav() {
-    const NAV_ITEMS = [
-      ['home', '⌂', I18N.t('navHome')],
-      ['library', '❖', I18N.t('navLibrary')],
-      ['gallery', '✦', I18N.t('navGallery')],
-      ['voice', '♫', I18N.t('navVoice')],
-      ['ai', '✳', I18N.t('navAi')],
-      ['connect', '✉', I18N.t('navConnect')]
-    ];
+  $('#tabs').innerHTML = NAV_ITEMS.map(v =>
+    `<button type="button" data-go="${v[0]}"><span>${v[1]}</span>${v[2]}</button>`
+  ).join('');
 
-    $('#tabs').innerHTML = NAV_ITEMS.map(v =>
-      `<button type="button" data-go="${v[0]}" class="${activeRoute === v[0] ? 'on' : ''}"><span>${v[1]}</span>${esc(v[2])}</button>`
-    ).join('');
-
-    $('#deskNav').innerHTML = NAV_ITEMS.map(v =>
-      `<button type="button" data-go="${v[0]}" class="${activeRoute === v[0] ? 'on' : ''}">${esc(v[2])}</button>`
-    ).join('');
-  }
+  $('#deskNav').innerHTML = NAV_ITEMS.map(v =>
+    `<button type="button" data-go="${v[0]}">${v[2]}</button>`
+  ).join('');
 
   let galleryInitialized = false;
 
   function go(id) {
     if (!document.getElementById(id)) id = 'home';
-    activeRoute = id;
     $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
     $$('[data-go]').forEach(b => {
       if (b.closest('.tabs, .desk')) b.classList.toggle('on', b.dataset.go === id);
@@ -192,34 +186,58 @@
 
   /* Hero Rotating Questions */
   let qIndex = 0;
-  function syncHeroQuestion() {
-    const el = $('#heroQuestion');
-    const qs = I18N.getHeroQuestions();
-    if (el && qs.length) el.textContent = qs[qIndex % qs.length];
-  }
   setInterval(() => {
     const el = $('#heroQuestion');
-    const qs = I18N.getHeroQuestions();
-    if (!el || !qs.length) return;
+    if (!el) return;
     el.style.opacity = 0;
     setTimeout(() => {
-      qIndex = (qIndex + 1) % qs.length;
-      el.textContent = qs[qIndex];
+      qIndex = (qIndex + 1) % DATA.heroQuestions.length;
+      el.textContent = DATA.heroQuestions[qIndex];
       el.style.opacity = 1;
     }, 420);
   }, 4200);
 
   /* ===============================================================
-     3. KNOWLEDGE LIBRARY + BOOKS SHELF + SAVED
+     3. KNOWLEDGE LIBRARY (3-MODE LANGUAGE: DEFAULT / EN / HI)
      =============================================================== */
   let activeCat = 'All';
   let activeStatus = 'All';
   let searchQuery = '';
+  let libLang = ['default', 'en', 'hi'].includes(store.get('lib_lang', 'default'))
+    ? store.get('lib_lang', 'default')
+    : 'default';
+
+  function resolveEssay(e) {
+    if (!e) return e;
+    const dict = libLang === 'en' ? window.ESSAYS_EN : libLang === 'hi' ? window.ESSAYS_HI : null;
+    const tr = dict && dict[e.id];
+    if (!tr) return e;
+    return {
+      ...e,
+      title: tr.title || e.title,
+      description: tr.description || e.description,
+      body: tr.body || e.body
+    };
+  }
+
+  function syncLibLangButtons() {
+    $$('#libLangToggle button, #rLangToggle button').forEach(b => {
+      b.classList.toggle('on', b.dataset.llang === libLang);
+    });
+    const attrLang = libLang === 'hi' ? 'hi' : libLang === 'en' ? 'en' : '';
+    ['#libList', '#savedList', '#homeUniversal', '#page'].forEach(sel => {
+      const node = $(sel);
+      if (!node) return;
+      if (attrLang) node.setAttribute('lang', attrLang);
+      else node.removeAttribute('lang');
+    });
+  }
 
   const chipHTML = (label, isOn, attr) =>
     `<button type="button" class="chip ${isOn ? 'on' : ''}" ${attr}>${esc(label)}</button>`;
 
-  const essayCardHTML = e => {
+  const essayCardHTML = raw => {
+    const e = resolveEssay(raw);
     const prog = getProgress(e.id);
     const pct = prog.pct || 0;
     const author = e.author || 'Aftab Khan';
@@ -228,8 +246,8 @@
     return `
       <button type="button" class="item reveal-card" data-open-essay="${esc(e.id)}">
         <div class="item-top">
-          <span class="tag">${esc(I18N.mapCategory(e.category))}</span>
-          <span class="badge">${esc(I18N.mapStatus(e.status))}</span>
+          <span class="tag">${esc(e.category)}</span>
+          <span class="badge">${esc(e.status)}</span>
         </div>
         <h3>${esc(e.title)}</h3>
         <p>${esc(e.description)}</p>
@@ -245,8 +263,8 @@
             <div class="essay-progress-bar" style="width:${pct}%"></div>
           </div>
           ${prog.completed
-            ? `<span class="essay-done-badge">${esc(I18N.t('completedBadge'))}</span>`
-            : `<span class="essay-progress-label">${pct > 0 ? `${pct}${esc(I18N.t('readSuffix'))}` : '0%'}</span>`}
+            ? `<span class="essay-done-badge">${libLang === 'hi' ? 'पूर्ण ✓' : 'Completed ✓'}</span>`
+            : `<span class="essay-progress-label">${pct > 0 ? `${pct}% ${libLang === 'hi' ? 'पढ़ा' : 'read'}` : '0%'}</span>`}
         </div>
       </button>
     `;
@@ -254,7 +272,7 @@
 
   function renderHome() {
     $('#homeCats').innerHTML = DATA.categories
-      .map(c => chipHTML(I18N.mapCategory(c), false, `data-home-cat="${esc(c)}"`))
+      .map(c => chipHTML(c, false, `data-home-cat="${esc(c)}"`))
       .join('');
     const universal = essays.filter(e => e.universal).slice(0, 4);
     const homeBox = $('#homeUniversal');
@@ -266,20 +284,23 @@
 
   function renderLibrary() {
     $('#cats').innerHTML = ['All', ...DATA.categories]
-      .map(c => chipHTML(I18N.mapCategory(c), c === activeCat, `data-cat="${esc(c)}"`))
+      .map(c => chipHTML(c, c === activeCat, `data-cat="${esc(c)}"`))
       .join('');
     $('#stats').innerHTML = ['All', ...DATA.statuses]
-      .map(s => chipHTML(I18N.mapStatus(s), s === activeStatus, `data-st="${esc(s)}"`))
+      .map(s => chipHTML(s, s === activeStatus, `data-st="${esc(s)}"`))
       .join('');
 
     const q = searchQuery.trim().toLowerCase();
-    const filtered = essays.filter(e =>
-      (activeCat === 'All' || e.category === activeCat) &&
-      (activeStatus === 'All' || e.status === activeStatus) &&
-      (!q || `${e.title} ${e.description} ${e.body} ${e.category} ${e.status} ${e.credit || ''} ${e.author || ''}`
-        .toLowerCase()
-        .includes(q))
-    );
+    const filtered = essays.filter(raw => {
+      const e = resolveEssay(raw);
+      return (
+        (activeCat === 'All' || raw.category === activeCat) &&
+        (activeStatus === 'All' || raw.status === activeStatus) &&
+        (!q || `${e.title} ${e.description} ${e.body} ${raw.title} ${raw.description} ${raw.category} ${raw.status} ${raw.credit || ''} ${raw.author || ''}`
+          .toLowerCase()
+          .includes(q))
+      );
+    });
 
     let sumEl = $('#libSummary');
     if (!sumEl) {
@@ -289,13 +310,13 @@
       $('#libList').before(sumEl);
     }
     sumEl.textContent = filtered.length === essays.length
-      ? I18N.t('summaryAll', { n: essays.length })
-      : I18N.t('summaryFiltered', { m: filtered.length, n: essays.length });
+      ? `${essays.length} Essays in Archive`
+      : `Showing ${filtered.length} of ${essays.length} Essays`;
 
     const libBox = $('#libList');
     libBox.innerHTML = filtered.length
       ? filtered.map(essayCardHTML).join('')
-      : `<p class="lead">${esc(I18N.t('noEssaysFound'))}</p>`;
+      : '<p class="lead">Is filter ya search se koi essay nahi mila. Filter reset karke dekho.</p>';
     observeReveals(libBox);
   }
 
@@ -307,7 +328,7 @@
           <h3 style="margin-top:6px">${esc(b.title)}</h3>
           <div class="book-author">by ${esc(b.author)}</div>
         </div>
-        <p class="book-note">${esc(I18N.getBookNote(b))}</p>
+        <p class="book-note">${esc(b.note)}</p>
       </article>
     `).join('');
     observeReveals($('#booksGrid'));
@@ -319,7 +340,7 @@
     const savedBox = $('#savedList');
     savedBox.innerHTML = list.length
       ? list.map(essayCardHTML).join('')
-      : `<p class="lead">${esc(I18N.t('savedEmpty'))}</p>`;
+      : '<p class="lead">Abhi koi essay bookmark nahi hai. Reading Room mein ☆ dabakar save karo.</p>';
     observeReveals(savedBox);
   }
 
@@ -348,7 +369,7 @@
   });
 
   /* ===============================================================
-     4. ANCIENT BOOK 3D READING ROOM (100% FIXED FULL-PAGE PAGINATION)
+     4. ANCIENT BOOK 3D READING ROOM (WITH SYNCED LANGUAGE SWITCHER)
      =============================================================== */
   const R = $('#reader');
   const pg = $('#page');
@@ -363,14 +384,16 @@
 
   R.style.setProperty('--fs', fontSize + 'px');
 
-  function paginateEssay(essay) {
+  function paginateEssay(rawEssay) {
+    const essay = resolveEssay(rawEssay);
     const rect = pg.getBoundingClientRect();
     const w = Math.floor(rect.width) || Math.min(window.innerWidth - 70, 620);
     const maxH = Math.floor(rect.height) || Math.max(window.innerHeight - 175, 340);
 
-    // #measure has height:auto via .measure-box so offsetHeight grows accurately with real text!
     M.style.width = w + 'px';
     M.style.fontSize = fontSize + 'px';
+    if (libLang === 'hi') M.setAttribute('lang', 'hi');
+    else M.removeAttribute('lang');
     const limit = maxH - 22;
 
     const author = essay.author || 'Aftab Khan';
@@ -432,9 +455,7 @@
   }
 
   function updateReaderMeta() {
-    $('#rLabel').textContent = scrollMode
-      ? I18N.t('scrollMode')
-      : I18N.t('pageLabel', { p: pageIdx + 1, t: pages.length });
+    $('#rLabel').textContent = scrollMode ? 'Scroll Mode' : `Page ${pageIdx + 1} / ${pages.length}`;
     const pct = scrollMode
       ? Math.max(10, Math.round(((pg.scrollTop + pg.clientHeight) / Math.max(1, pg.scrollHeight)) * 100))
       : Math.round(((pageIdx + 1) / Math.max(1, pages.length)) * 100);
@@ -478,6 +499,8 @@
 
   function buildReaderPages() {
     if (!curEssay) return;
+    const viewEssay = resolveEssay(curEssay);
+    $('#rTitle').textContent = viewEssay.title;
     pages = paginateEssay(curEssay);
     if (scrollMode) {
       pg.className = 'page scroll';
@@ -512,9 +535,10 @@
     curEssay = essay;
     const prog = getProgress(essay.id);
     pageIdx = prog.pageIdx || store.get('bm_' + essay.id, 0) || 0;
-    $('#rTitle').textContent = essay.title;
+    $('#rTitle').textContent = resolveEssay(essay).title;
     $('#rStatusBadge').textContent = essay.status;
     updateBookmarkBtn();
+    syncLibLangButtons();
 
     R.classList.add('on');
     R.setAttribute('aria-hidden', 'false');
@@ -533,6 +557,27 @@
     renderSaved();
     if (!fromPop && history.state && history.state.readerOpen) history.back();
   }
+
+  function setLibraryLanguage(nextLang) {
+    if (!['default', 'en', 'hi'].includes(nextLang) || nextLang === libLang) return;
+    libLang = nextLang;
+    store.set('lib_lang', libLang);
+    syncLibLangButtons();
+    renderHome();
+    renderLibrary();
+    renderSaved();
+    if (R.classList.contains('on') && curEssay) {
+      const savedPage = pageIdx;
+      buildReaderPages();
+      pageIdx = Math.min(savedPage, Math.max(0, pages.length - 1));
+      if (!scrollMode) showPage(pageIdx, 0);
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const lbtn = e.target.closest('#libLangToggle button[data-llang], #rLangToggle button[data-llang]');
+    if (lbtn) setLibraryLanguage(lbtn.dataset.llang);
+  });
 
   $('#rClose').onclick = () => closeReader(false);
   $('#rNext').onclick = () => showPage(pageIdx + 1, 1);
@@ -564,7 +609,7 @@
     store.set('saved_ids', saved);
     updateBookmarkBtn();
     renderSaved();
-    showToast(saved.includes(curEssay.id) ? I18N.t('toastBmSaved') : I18N.t('toastBmRemoved'));
+    showToast(saved.includes(curEssay.id) ? 'Saved to Bookmarks ★' : 'Removed from Bookmarks');
   };
 
   let resizeTimer = 0;
@@ -594,7 +639,7 @@
   }, { passive: true });
 
   /* ===============================================================
-     5. VISUAL ARCHIVE (100 CARDS + BATCH RENDER + LIGHTBOX NAV)
+     5. VISUAL ARCHIVE (100 CARDS + 3-MODE LANGUAGE + LIGHTBOX NAV)
      =============================================================== */
   let galleryCat = 'All';
   let galleryQ = '';
@@ -603,38 +648,78 @@
   let galleryVisibleCount = GALLERY_BATCH;
   let currentFilteredGallery = [];
   let lbIndex = 0;
+  let galLang = ['default', 'en', 'hi'].includes(store.get('gal_lang', 'default'))
+    ? store.get('gal_lang', 'default')
+    : 'default';
+
+  function resolveGalleryItem(g) {
+    if (!g) return g;
+    const dict = galLang === 'en' ? window.GALLERY_EN : galLang === 'hi' ? window.GALLERY_HI : null;
+    const tr = dict && dict[g.id];
+    if (!tr) return g;
+    return {
+      ...g,
+      title: tr.title || g.title,
+      desc: tr.desc || g.desc,
+      fact: tr.fact || g.fact
+    };
+  }
+
+  function syncGalLangButtons() {
+    $$('#galLangToggle button, #lbLangToggle button').forEach(b => {
+      b.classList.toggle('on', b.dataset.glang === galLang);
+    });
+    const attrLang = galLang === 'hi' ? 'hi' : galLang === 'en' ? 'en' : '';
+    ['#galleryGrid', '.lb-meta'].forEach(sel => {
+      const node = $(sel);
+      if (!node) return;
+      if (attrLang) node.setAttribute('lang', attrLang);
+      else node.removeAttribute('lang');
+    });
+    const lbFactLbl = $('#lbFactLabel');
+    if (lbFactLbl) lbFactLbl.textContent = galLang === 'hi' ? '✦ अद्भुत तथ्य' : '✦ UNIVERSAL FACT';
+  }
 
   function renderGallery() {
+    syncGalLangButtons();
     const gCats = ['All', ...new Set(galleryItems.map(g => g.category))];
     $('#galleryFilters').innerHTML = gCats
-      .map(c => chipHTML(I18N.mapGalleryCategory(c), c === galleryCat, `data-gcat="${esc(c)}"`))
+      .map(c => chipHTML(c, c === galleryCat, `data-gcat="${esc(c)}"`))
       .join('');
 
     const q = galleryQ.trim().toLowerCase();
-    currentFilteredGallery = galleryItems.filter(g =>
-      (galleryCat === 'All' || g.category === galleryCat) &&
-      (!q || `${g.title} ${g.desc} ${g.fact || ''} ${g.category} ${g.credit || ''}`.toLowerCase().includes(q))
-    );
+    currentFilteredGallery = galleryItems.filter(raw => {
+      const g = resolveGalleryItem(raw);
+      return (
+        (galleryCat === 'All' || raw.category === galleryCat) &&
+        (!q || `${g.title} ${g.desc} ${g.fact || ''} ${raw.title} ${raw.desc} ${raw.fact || ''} ${raw.category} ${raw.credit || ''}`
+          .toLowerCase()
+          .includes(q))
+      );
+    });
 
     const items = currentFilteredGallery;
     const visibleItems = items.slice(0, galleryVisibleCount);
 
-    $('#galleryCount').textContent = I18N.t('galArtifacts', { n: items.length });
-    const factLbl = I18N.t('cardFactLabel');
+    $('#galleryCount').textContent = `${items.length} Artifacts`;
+    const factPrefix = galLang === 'hi' ? 'तथ्य:' : 'FACT:';
     const grid = $('#galleryGrid');
-    grid.innerHTML = visibleItems.length ? visibleItems.map(g => `
-      <article class="gallery-card" data-open-gal="${esc(g.id)}">
-        <div class="gallery-media" id="gmedia-${esc(g.id)}" data-gid="${esc(g.id)}">
-          <canvas></canvas>
-        </div>
-        <div class="gallery-info">
-          <span class="kicker">${esc(I18N.mapGalleryCategory(g.category))}</span>
-          <h3>${esc(g.title)}</h3>
-          <p>${esc(g.desc)}</p>
-          ${g.fact ? `<div class="gallery-fact"><strong>${esc(factLbl)}</strong> ${esc(g.fact)}</div>` : ''}
-        </div>
-      </article>
-    `).join('') : `<p class="lead">${esc(I18N.t('galNoMatch'))}</p>`;
+    grid.innerHTML = visibleItems.length ? visibleItems.map(raw => {
+      const g = resolveGalleryItem(raw);
+      return `
+        <article class="gallery-card" data-open-gal="${esc(g.id)}">
+          <div class="gallery-media" id="gmedia-${esc(g.id)}" data-gid="${esc(g.id)}">
+            <canvas></canvas>
+          </div>
+          <div class="gallery-info">
+            <span class="kicker">${esc(g.category)}</span>
+            <h3>${esc(g.title)}</h3>
+            <p>${esc(g.desc)}</p>
+            ${g.fact ? `<div class="gallery-fact"><strong>${factPrefix}</strong> ${esc(g.fact)}</div>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('') : '<p class="lead">Koi artifact match nahi hua. Filter badal kar dekho.</p>';
 
     const moreWrap = $('#galleryMoreWrap');
     const moreBtn = $('#galleryMoreBtn');
@@ -642,7 +727,7 @@
       const remaining = items.length - visibleItems.length;
       moreWrap.hidden = remaining <= 0;
       if (remaining > 0) {
-        moreBtn.textContent = I18N.t('galLoadMore', { r: remaining });
+        moreBtn.textContent = `Load More Artifacts (${remaining} remaining) ↓`;
       }
     }
 
@@ -657,7 +742,7 @@
       const src = g.remoteUrl || (g.file ? `assets/gallery/${g.file}` : '');
       if (src) {
         const img = new Image();
-        img.alt = g.title;
+        img.alt = resolveGalleryItem(g).title;
         img.onload = () => { box.innerHTML = ''; box.appendChild(img); };
         img.src = src;
       }
@@ -695,7 +780,8 @@
     const list = currentFilteredGallery.length ? currentFilteredGallery : galleryItems;
     if (!list.length) return;
     lbIndex = Math.max(0, Math.min(list.length - 1, index));
-    const item = list[lbIndex];
+    const raw = list[lbIndex];
+    const item = resolveGalleryItem(raw);
 
     const visBox = $('#lbVisual');
     visBox.innerHTML = '';
@@ -712,11 +798,12 @@
       img.src = src;
     }
 
+    syncGalLangButtons();
     $('#lbPos').textContent = `${lbIndex + 1} / ${list.length}`;
     $('#lbPrev').disabled = lbIndex <= 0;
     $('#lbNext').disabled = lbIndex >= list.length - 1;
 
-    $('#lbCat').textContent = I18N.mapGalleryCategory(item.category);
+    $('#lbCat').textContent = item.category;
     $('#lbTitle').textContent = item.title;
     $('#lbDesc').textContent = item.desc;
 
@@ -732,7 +819,7 @@
     }
 
     $('#lbCredit').textContent = item.credit || '';
-    $('#lbFile').textContent = item.remoteUrl ? I18N.t('lbCloudVisual') : `assets/gallery/${item.file}`;
+    $('#lbFile').textContent = item.remoteUrl ? 'Archive Cloud Visual' : `assets/gallery/${item.file}`;
   }
 
   function openLightbox(item) {
@@ -751,6 +838,20 @@
     $('#lightbox').setAttribute('aria-hidden', 'true');
     document.body.classList.remove('locked');
   }
+
+  function setGalleryLanguage(nextLang) {
+    if (!['default', 'en', 'hi'].includes(nextLang) || nextLang === galLang) return;
+    galLang = nextLang;
+    store.set('gal_lang', galLang);
+    syncGalLangButtons();
+    if (galleryInitialized) renderGallery();
+    if ($('#lightbox').classList.contains('on')) showLightboxAt(lbIndex);
+  }
+
+  document.addEventListener('click', e => {
+    const gbtn = e.target.closest('#galLangToggle button[data-glang], #lbLangToggle button[data-glang]');
+    if (gbtn) setGalleryLanguage(gbtn.dataset.glang);
+  });
 
   $('#lbClose').onclick = closeLightbox;
   $('#lbPrev').onclick = () => showLightboxAt(lbIndex - 1);
@@ -913,29 +1014,25 @@
      =============================================================== */
   let aiMode = 'k';
 
-  function renderAiUi() {
-    $('#aiSuggestions').innerHTML = I18N.getAiSuggestions()
-      .map(s => chipHTML(s, false, 'data-ai-sugg="1"'))
-      .join('');
-
-    $('#aiModeNote').innerHTML = aiMode === 'k'
-      ? I18N.t('aiModeNoteK')
-      : I18N.t('aiModeNoteA');
-
-    const strip = $('#aiActiveStrip');
-    if (strip) {
-      strip.innerHTML = aiMode === 'k'
-        ? `<span class="ai-mode-pill knowledge">${I18N.t('aiStripK')}</span><span class="mono ai-mode-scope">${esc(I18N.t('aiStripScopeK'))}</span>`
-        : `<span class="ai-mode-pill archive">${I18N.t('aiStripA')}</span><span class="mono ai-mode-scope">${esc(I18N.t('aiStripScopeA'))}</span>`;
-    }
-  }
+  $('#aiSuggestions').innerHTML = DATA.aiSuggestions
+    .map(s => chipHTML(s, false, 'data-ai-sugg="1"'))
+    .join('');
 
   $('#aiModes').onclick = e => {
     const m = e.target.dataset.m;
     if (!m) return;
     aiMode = m;
     $$('#aiModes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    renderAiUi();
+    $('#aiModeNote').innerHTML = m === 'k'
+      ? '<strong>Explore Knowledge:</strong> Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar.'
+      : '<strong>Explore Aftab\'s Mind:</strong> Sirf Aftab ke documented essays aur recordings se jawab, exact clickable sources ke saath.';
+
+    const strip = $('#aiActiveStrip');
+    if (strip) {
+      strip.innerHTML = m === 'k'
+        ? '<span class="ai-mode-pill knowledge"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE KNOWLEDGE</span><span class="mono ai-mode-scope">General Science · Cosmology · Philosophy</span>'
+        : '<span class="ai-mode-pill archive"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE AFTAB\'S MIND</span><span class="mono ai-mode-scope">Aftab\'s Documented Archive Notes</span>';
+    }
   };
 
   function appendAIBubble(html, who) {
@@ -1041,8 +1138,8 @@
     }
 
     const layerTag = modeAtAsk === 'a'
-      ? `<span class="ai-layer-tag archive">${esc(I18N.t('aiLayerA'))}</span><br>`
-      : `<span class="ai-layer-tag">${esc(I18N.t('aiLayerK'))}</span><br>`;
+      ? '<span class="ai-layer-tag archive">AFTAB\'S MIND · DOCUMENTED ARCHIVE</span><br>'
+      : '<span class="ai-layer-tag">EXPLORE KNOWLEDGE · SCIENCE &amp; PHILOSOPHY</span><br>';
 
     loader.innerHTML = layerTag + answer;
     $('#chatBox').scrollTop = $('#chatBox').scrollHeight;
@@ -1072,7 +1169,7 @@
     $$('#visAuthTabs button').forEach(b => b.classList.toggle('on', b.dataset.vauth === mode));
     $('#visNameWrap').hidden = mode !== 'signup';
     $('#visName').required = mode === 'signup';
-    $('#visAuthBtn').textContent = mode === 'signup' ? I18N.t('connBtnSignup') : I18N.t('connBtnLogin');
+    $('#visAuthBtn').textContent = mode === 'signup' ? 'Create Account & Start Chat →' : 'Sign In to Private Chat →';
     $('#visAuthMsg').textContent = '';
   };
 
@@ -1182,7 +1279,7 @@
 
   $('#refreshThreadBtn').onclick = () => {
     renderConnectUI();
-    showToast(I18N.t('toastChatSynced'));
+    showToast('Chat synced ✓');
   };
 
   $('#supportForm').onsubmit = async e => {
@@ -1228,22 +1325,160 @@
   };
 
   /* ===============================================================
-     9. ABOUT AK — 5-CHAPTER LIVING TIMELINE, SPOTLIGHT & SHAYARI
+     9. ABOUT AK — 7-CHAPTER MODERN STORY, TIMELINE & SHAYARI
      =============================================================== */
   let syncAboutView = () => {};
-  let renderAboutData = () => {};
 
   function initAboutExperience() {
     const aboutEl = $('#about');
     if (!aboutEl) return;
 
-    let shayariLang = I18N.getLang() === 'en' ? 'en' : 'hi';
+    const ABOUT_CHAPTERS = {
+      hi: [
+        {
+          kicker: 'अध्याय 1 · उम्र 4–7 · बचपन और सख़्त तालीम',
+          title: 'मकतब, इबादत और बचपन की तन्हाई',
+          paragraphs: [
+            'मेरा जन्म एक बेहद मज़हबी घर में हुआ। मेरे अब्बू एक सम्मानित मौलाना थे, मकतब चलाते थे और स्कूल के प्रिंसिपल भी थे। महज़ 4 साल की उम्र से मेरी धार्मिक तालीम और पाँच वक़्त की नमाज़ का सख़्त routine शुरू हो गया था — एक इतने छोटे बच्चे के लिए यह बोझ बहुत भारी था।',
+            'जब मैं 6–7 साल का हुआ तो मुझे एक सख़्त मदरसा hostel भेज दिया गया। शाम को जब बाक़ी बच्चे आज़ादी के एक घंटे में खेलते थे, <span class="story-highlight" tabindex="0">मैं एक ख़ामोश क़ब्रिस्तान के पास अकेला बैठकर अम्मी-अब्बू की तस्वीर सीने से लगाकर रोता रहता था।</span> उस जुदाई और तन्हाई ने बचपन में ही मेरे अंदर एक गहरा सन्नाटा भर दिया था।'
+          ]
+        },
+        {
+          kicker: 'अध्याय 2 · उम्र 10–12 · इल्म और पहला बड़ा झटका',
+          title: 'सत्ताईस पारे, फ़ोकानिया और अब्बू का जाना',
+          paragraphs: [
+            '10 से 12 साल की उम्र तक पहुँचते-पहुँचते मैंने <strong>उर्दू फ़ोकानिया</strong> पूरा कर लिया और <strong>क़ुरआन के 27 पारे हिफ़्ज़</strong> कर लिए। जो तिलावत और तालीम लोग उम्र भर में सीखते हैं, मैंने बचपन में ही जिया था — इसलिए आगे चलकर मेरे सवाल कभी नासमझी से नहीं, बल्कि किताबों को क़रीब से जानने के बाद उठे।',
+            'लेकिन तभी एक बड़ा झटका लगा — <span class="story-highlight" tabindex="0">मेरे अब्बू का इंतक़ाल हो गया।</span> रातों-रात घर की छत हिल गई। एक तरफ़ गहरा सदमा था और दूसरी तरफ़ अचानक मिली बिना-लगाम की freedom, जिसे सँभालने वाला कोई नहीं था।'
+          ]
+        },
+        {
+          kicker: 'अध्याय 3 · पंजाब · अँधेरा और ख़ुद के दम पर वापसी',
+          title: '3 साल का नशा, ठोकरें और ख़ुद को बनाना',
+          paragraphs: [
+            'पंजाब आकर उस बेकाबू freedom का मैंने ग़लत इस्तेमाल किया और धीरे-धीरे एक भयानक <strong>3 साल के severe addiction और शराब</strong> के अँधेरे में गिरता चला गया — एक वक़्त ऐसा भी आया जब मेरी जान पर बन आई थी।',
+            'फिर भी उस तूफ़ान के बीच मैंने किसी के आगे हाथ नहीं फैलाया। मैंने ख़ुद के दम पर mobile repair, phone flashing और financial work सीखा, ख़ुद कमाकर अपनी <strong>BSc Computer Science</strong> की पढ़ाई पूरी की। <span class="story-highlight" tabindex="0">लेकिन ज़माने ने कभी मेरे ज़ख़्म या survival की लड़ाई नहीं देखी — लोगों ने हमेशा मेरी तुलना मेरे मौलाना अब्बू से की और मेरी पीठ पीछे कड़वे तानों से मुझे नापते रहे।</span>'
+          ]
+        },
+        {
+          kicker: 'अध्याय 4 · INTJ दिमाग़ · पैटर्न और कड़वा सच',
+          title: 'कोड, इंसान और कुदरत का असली समीकरण',
+          paragraphs: [
+            'जब मैं <strong>cybersecurity, penetration testing और malware analysis</strong> में उतरा, तो मैंने अपने <strong>INTJ (136 IQ)</strong> दिमाग़ को पहली बार सही मायने में समझा। टूटे हुए system को अंदर से पढ़ते-पढ़ते मुझे इंसान के व्यवहार और कुदरत के छुपे हुए patterns भी साफ़ दिखने लगे।',
+            'इवोल्यूशन, साइंस और समाज को क़रीब से देखने पर कई मीठे भ्रम टूट गए: कुदरत ने ऊपर से कोई नैतिक किताब लिखकर नहीं भेजी, और ज़्यादातर रिश्तों व उम्मीदों के पीछे — चाहे वह माँ-बाप के अधूरे सपने हों, इज़्ज़त हो या बुढ़ापे का सहारा — कहीं न कहीं <strong>need</strong> और एक अनकहा सौदा काम करता है। <span class="story-highlight" tabindex="0">जब आप यह pattern देख लेते हैं, तो झूठे नक़ाब पहनना मुमकिन नहीं रहता।</span>'
+          ]
+        },
+        {
+          kicker: 'अध्याय 5 · एक इकलौता सच · मेरी माँ',
+          title: 'जहाँ मेरे सारे ठंडे सिद्धांत हार गए',
+          paragraphs: [
+            'लेकिन मेरी हर ठंडी theory एक इंसान के सामने आकर टूट गई — <strong>मेरी माँ</strong>। जिस दिमाग़ ने मान लिया था कि दुनिया में हर रिश्ता सिर्फ़ need पर चलता है, मेरी माँ उस हर हिसाब-किताब से बाहर थीं।',
+            'जब 3 साल का जानलेवा addiction मुझे मौत के मुँह तक ले गया था, तब मैंने ख़ुद उन्हें ठीक से समझा नहीं और उन्हें सिर्फ़ तकलीफ़ ही दी — फिर भी <span class="story-highlight" tabindex="0">उन्होंने बिना किसी शर्त, बिना किसी सौदे के मेरा हर ज़ख़्म झेला और मुझे मौत से वापस खींच लाईं।</span> कोई logic, कोई philosophy उस ख़ामोश मोहब्बत का क़र्ज़ कभी नहीं चुका सकती।'
+          ]
+        },
+        {
+          kicker: 'अध्याय 6 · सुकून बनाम शोर · सुकरात और मैकियावेली',
+          title: 'कमरे की ख़ामोशी और ज़माने का पुराना दस्तूर',
+          paragraphs: [
+            'आज मैं एक introvert की तरह ज़्यादातर अपने कमरे की ख़ामोशी में रहता हूँ, बाहर निकलता तक नहीं, बस अपने काम और सोच में डूबा रहता हूँ। मैंने अंधे विश्वास के बजाय अपने दिमाग़ और सबूत से चलना चुना — फिर भी बाहर लोगों की ज़ुबान पर मेरे बारे में तरह-तरह की बातें चलती रहती हैं।',
+            '<span class="story-highlight" tabindex="0">शायद ज़माने का दस्तूर ही पुराना है: सुकरात हो या मैकियावेली, दुनिया ने कभी उस इंसान को सुकून से नहीं छोड़ा जो भीड़ से अलग सोचता है, पैटर्न पढ़ लेता है और सवाल उठाने की हिम्मत रखता है।</span>'
+          ]
+        },
+        {
+          kicker: 'अध्याय 7 · Break. Learn. Rebuild.',
+          title: 'तोड़ो, सीखो, फिर से बनाओ: The Aftab Archive',
+          paragraphs: [
+            'बचपन की वह तन्हाई, 27 पारे की याददाश्त, नशे से लौटकर ज़िंदा बचना, माँ की दुआ और मोहब्बत, system को hack करके समझना, और ब्रह्मांड को लेकर मन में उठने वाले अनगिनत सवाल — इन सबको मैंने शोर से लड़ने में बर्बाद नहीं किया।',
+            '<span class="story-highlight" tabindex="0">मैंने उन्हें एक ज़िंदा आर्काइव में ढाल दिया — The Aftab Archive।</span> ताकि जब मैं रहूँ या न रहूँ, यहाँ आने वाला हर खोजी ईमानदारी से सोचना, सवाल पूछना और सच के क़रीब जाना सीख सके। <em>Break. Learn. Rebuild.</em>'
+          ]
+        }
+      ],
+      en: [
+        {
+          kicker: 'CHAPTER 1 · AGE 4–7 · CHILDHOOD & DISCIPLINE',
+          title: 'Childhood, Maktab & Strict Discipline',
+          paragraphs: [
+            'I grew up in a deeply religious home where my father was a respected Maulana, a maktab teacher, and a school principal. Strict discipline and five-times-a-day namaz started when I was just four — an overwhelming routine for a child that small.',
+            'By six or seven, I was sent away to a strict madrasa hostel. While other children ran out to play during their single evening hour of freedom, <span class="story-highlight" tabindex="0">I sat alone near a quiet graveyard, holding my parents\' photograph and crying in silence.</span>'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 2 · AGE 10–12 · SCRIPTURE & LOSS',
+          title: '27 Paara, Fokania & Losing Abbu',
+          paragraphs: [
+            'By age 10 to 12, I had completed <strong>Urdu Fokania</strong> and memorized <strong>27 Paara of the Quran</strong>. That matters to me because my later questions never came from ignorance — they came from living intimately inside scripture.',
+            'Soon after, <span class="story-highlight" tabindex="0">my father passed away, shattering everything overnight.</span> Deep grief collided with sudden, unguided freedom, leaving nobody to steady a boy who had just lost his anchor.'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 3 · PUNJAB · THE ABYSS & SURVIVAL',
+          title: 'Punjab, Three Years in the Abyss & Rebuilding Alone',
+          paragraphs: [
+            'Moving to Punjab, I misused that sudden freedom and spiraled into a brutal <strong>three-year battle with severe drug addiction and alcohol</strong> that nearly cost me my life.',
+            'Yet even while fighting that darkness, I stood on my own two feet — learning mobile hardware repair, phone flashing, and financial work, self-funding my <strong>BSc Computer Science</strong>. <span class="story-highlight" tabindex="0">Society only measured me harshly against my revered Maulana father and judged me behind my back without ever seeing the scars or the fight to survive.</span>'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 4 · INTJ MIND · PATTERNS & REALITY',
+          title: 'The Pattern Observer & Nature\'s Raw Equation',
+          paragraphs: [
+            'Diving into <strong>cybersecurity, penetration testing, and malware analysis</strong> sharpened my <strong>INTJ (136 IQ)</strong> pattern-reading mind. Studying broken code, evolution, nature, and human behavior stripped away comforting illusions.',
+            'Nature writes no moral script, and most human expectations — even around pride, imposed dreams, or future security — quietly revolve around <strong>need</strong> and unspoken bargains. <span class="story-highlight" tabindex="0">Once you see through those patterns, wearing shallow social scripts becomes impossible.</span>'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 5 · THE ONE EXCEPTION · MY MOTHER',
+          title: 'The One Exception: My Mother',
+          paragraphs: [
+            'Every cold theory I built broke before one person: <strong>meri Maa</strong>. Even for a mind convinced that every bond runs only on need, my mother stood completely outside that equation.',
+            'When three years of deadly addiction dragged me to the edge of death — even when I failed to understand her and only ended up hurting her — <span class="story-highlight" tabindex="0">she absorbed every wound without condition and pulled me back from death itself.</span> No philosophy or logic can ever repay that quiet, selfless love.'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 6 · SOLITUDE · SOCRATES & MACHIAVELLI',
+          title: 'Solitude Behind Closed Doors — Socrates & Machiavelli',
+          paragraphs: [
+            'Today I live quietly as an introvert, rarely even stepping outside my room, refusing blind dogma to live by evidence and my own mind. Yet whispers and misjudgment still follow me from crowds that fear independent thought.',
+            '<span class="story-highlight" tabindex="0">History keeps one ancient rule from Socrates to Machiavelli: the world has never understood or left in peace anyone who sees patterns clearly and dares to question.</span>'
+          ]
+        },
+        {
+          kicker: 'CHAPTER 7 · BREAK. LEARN. REBUILD.',
+          title: 'Break. Learn. Rebuild: The Aftab Archive',
+          paragraphs: [
+            'I turned childhood solitude, 27 Paara memory, surviving addiction, Maa\'s grace, breaking software systems, and cosmic curiosity into something built to outlive social noise.',
+            '<span class="story-highlight" tabindex="0">Instead of fighting the crowd, I built The Aftab Archive</span> — so any curious mind who arrives after me can question honestly, think clearly, and rebuild stronger. <em>Break. Learn. Rebuild.</em>'
+          ]
+        }
+      ]
+    };
+
+    const SHAYARI_TEXT = {
+      hi: [
+        'कमरे की ख़ामोशी में भी लोगों को मेरी आहट चुभती रही,',
+        'मैं भीड़ से अलग क्या चला, हर ज़ुबान पर मेरी कहानी बदलती रही।',
+        'सत्ताईस पारों की तिलावत से लेकर ब्रह्मांड के सवालों तक,',
+        'हर रिश्ता ज़रूरत का सौदा लगा — बस एक माँ थी, जो मौत के मुँह से मुझे खींच लाई।',
+        'मैकियावेली हो या सुकरात, इस दुनिया का दस्तूर पुराना है —',
+        'जो पैटर्न पढ़ ले और सवाल उठा दे, उसे ज़माना कभी चैन से जीने नहीं देता।'
+      ],
+      en: [
+        'Even behind closed doors, my silence unsettled the crowd;',
+        'I only stepped off their script, yet every tongue rewrote my name.',
+        'From twenty-seven chapters of memorized scripture to the edge of the cosmos,',
+        'Every bond looked like a bargain of need — except one mother, who pulled me back from death itself.',
+        'From Socrates to Machiavelli, history keeps one ancient rule:',
+        'The world never forgives the solitary mind that sees too clearly and dares to question.'
+      ]
+    };
+
+    const savedAboutLang = localStorage.getItem('aftab_about_lang');
+    let aboutLang = savedAboutLang === 'en' ? 'en' : 'hi';
     let pinnedLineIdx = -1;
-    const credsBox = $('#aboutCreds');
+
     const chaptersBox = $('#storyChapters');
+    const storyHeading = $('#aboutStoryHeading');
     const shayariBody = $('#shayariBody');
     const shayariCard = $('#shayariCard');
-    const langWrap = $('#shayariLangToggle');
     const copyBtn = $('#shayariCopyBtn');
     const timeline = $('#storyTimeline');
     const railFill = $('#storyRailFill');
@@ -1266,69 +1501,92 @@
       }
     }
 
+    function syncAboutLangButtons() {
+      $$('#aboutLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.alang === aboutLang));
+      $$('#shayariLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.slang === aboutLang));
+    }
+
+    function renderChapters(preserveInView = false) {
+      if (!chaptersBox) return;
+      chaptersBox.setAttribute('lang', aboutLang);
+      if (storyHeading) {
+        storyHeading.textContent = aboutLang === 'hi'
+          ? 'सात अध्याय — सच, तन्हाई और ख़ुद के दम पर वापसी'
+          : 'Seven Chapters of Solitude, Survival & Clarity';
+      }
+      const wasVisible = preserveInView
+        ? [...chaptersBox.querySelectorAll('.story-chapter.in-view')].map(el => el.dataset.chapter)
+        : [];
+      chaptersBox.innerHTML = ABOUT_CHAPTERS[aboutLang].map((ch, idx) => {
+        const num = String(idx + 1);
+        const cls = wasVisible.includes(num) || reducedMotion || !('IntersectionObserver' in window)
+          ? 'story-chapter in-view'
+          : 'story-chapter';
+        return `
+          <article class="${cls}" data-chapter="${num}">
+            <span class="story-node" aria-hidden="true">✦</span>
+            <div class="card story-card about-reactive">
+              <span class="kicker">${esc(ch.kicker)}</span>
+              <h4>${esc(ch.title)}</h4>
+              ${ch.paragraphs.map(p => `<p>${p}</p>`).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (aboutObs) {
+        chaptersBox.querySelectorAll('.story-chapter:not(.in-view)').forEach(el => aboutObs.observe(el));
+      }
+    }
+
     function renderShayariLines(lang) {
       if (!shayariBody) return;
-      shayariLang = lang === 'en' ? 'en' : 'hi';
-      $$('#shayariLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.slang === shayariLang));
-      shayariBody.setAttribute('lang', shayariLang);
+      shayariBody.setAttribute('lang', lang);
       shayariBody.classList.remove('has-focus');
       pinnedLineIdx = -1;
-      shayariBody.innerHTML = I18N.getShayari(shayariLang)
+      shayariBody.innerHTML = SHAYARI_TEXT[lang]
         .map(line => `<p class="shayari-line" tabindex="0">${esc(line)}</p>`)
         .join('');
     }
 
-    function renderCredsAndChapters(preserveInView = false) {
-      if (credsBox) {
-        credsBox.innerHTML = I18N.getCredentials()
-          .map(c => `<span class="cred-pill about-reactive">${esc(c)}</span>`)
-          .join('');
-      }
-      if (chaptersBox) {
-        const wasVisible = preserveInView
-          ? [...chaptersBox.querySelectorAll('.story-chapter.in-view')].map(el => el.dataset.chapter)
-          : [];
-        chaptersBox.innerHTML = I18N.getChapters().map((ch, idx) => {
-          const num = String(idx + 1);
-          const cls = wasVisible.includes(num) || reducedMotion || !('IntersectionObserver' in window)
-            ? 'story-chapter in-view'
-            : 'story-chapter';
-          return `
-            <article class="${cls}" data-chapter="${num}">
-              <span class="story-node" aria-hidden="true">✦</span>
-              <div class="card story-card about-reactive">
-                <span class="kicker">${esc(ch.kicker)}</span>
-                <h4>${esc(ch.title)}</h4>
-                ${ch.paragraphs.map(p => `<p>${p}</p>`).join('')}
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        if (aboutObs) {
-          chaptersBox.querySelectorAll('.story-chapter:not(.in-view)').forEach(el => aboutObs.observe(el));
-        }
-      }
-    }
-
-    if (langWrap && shayariBody) {
-      langWrap.onclick = e => {
-        const btn = e.target.closest('button[data-slang]');
-        if (!btn) return;
-        const nextLang = btn.dataset.slang;
-        if (nextLang === shayariLang) return;
+    function setAboutLanguage(nextLang, animateShayari = true) {
+      if (nextLang !== 'hi' && nextLang !== 'en') return;
+      if (nextLang === aboutLang) return;
+      aboutLang = nextLang;
+      try { localStorage.setItem('aftab_about_lang', aboutLang); } catch (_) {}
+      syncAboutLangButtons();
+      renderChapters(true);
+      if (shayariBody && animateShayari) {
         shayariBody.classList.add('shayari-switching');
         setTimeout(() => {
-          renderShayariLines(nextLang);
+          renderShayariLines(aboutLang);
           requestAnimationFrame(() => shayariBody.classList.remove('shayari-switching'));
         }, 210);
+      } else {
+        renderShayariLines(aboutLang);
+      }
+      if (aboutEl.classList.contains('on')) syncAboutView();
+    }
+
+    const aboutLangWrap = $('#aboutLangToggle');
+    if (aboutLangWrap) {
+      aboutLangWrap.onclick = e => {
+        const btn = e.target.closest('button[data-alang]');
+        if (btn) setAboutLanguage(btn.dataset.alang, true);
+      };
+    }
+
+    const shayariLangWrap = $('#shayariLangToggle');
+    if (shayariLangWrap) {
+      shayariLangWrap.onclick = e => {
+        const btn = e.target.closest('button[data-slang]');
+        if (btn) setAboutLanguage(btn.dataset.slang, true);
       };
     }
 
     if (copyBtn) {
       copyBtn.onclick = async () => {
-        const lines = I18N.getShayari(shayariLang);
-        const text = `${lines.join('\n')}\n\n— Aftab Khan`;
+        const text = `${SHAYARI_TEXT[aboutLang].join('\n')}\n\n— Aftab Khan`;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
@@ -1342,7 +1600,7 @@
             document.execCommand('copy');
             ta.remove();
           }
-          showToast(I18N.t('toastShayariCopied'));
+          showToast('Shayari copied ✦');
         } catch (_) {
           showToast('Copy unavailable');
         }
@@ -1436,8 +1694,9 @@
       shayariCard.classList.add('in-view');
     }
 
-    renderCredsAndChapters(false);
-    renderShayariLines(shayariLang);
+    syncAboutLangButtons();
+    renderChapters(false);
+    renderShayariLines(aboutLang);
 
     let railRaf = 0;
     function updateStoryRail() {
@@ -1467,55 +1726,12 @@
         });
       });
     };
-
-    renderAboutData = (syncShayari = false) => {
-      renderCredsAndChapters(true);
-      if (syncShayari) {
-        renderShayariLines(I18N.getLang() === 'hi' ? 'hi' : 'en');
-      }
-      if (aboutEl.classList.contains('on')) syncAboutView();
-    };
   }
 
   initAboutExperience();
 
   /* ===============================================================
-     10. LANGUAGE SWITCHER (EN / हिं) & INITIAL RENDER
-     =============================================================== */
-  const langBtn = $('#langToggleBtn');
-  function syncLangBtn() {
-    if (!langBtn) return;
-    const active = I18N.getLang();
-    langBtn.querySelectorAll('[data-lang]').forEach(el => {
-      el.classList.toggle('on', el.dataset.lang === active);
-    });
-  }
-
-  function applyFullLanguage(syncShayari = true) {
-    I18N.applyDOM();
-    syncLangBtn();
-    renderNav();
-    syncHeroQuestion();
-    renderHome();
-    renderLibrary();
-    renderBooks();
-    renderSaved();
-    if (galleryInitialized) renderGallery();
-    renderVoiceEpisodes();
-    renderAiUi();
-    renderAboutData(syncShayari);
-  }
-
-  if (langBtn) {
-    langBtn.onclick = () => {
-      I18N.toggleLang();
-      applyFullLanguage(true);
-      showToast(I18N.t('toastLang'));
-    };
-  }
-
-  /* ===============================================================
-     11. SUPABASE CLOUD HYDRATION & INITIAL BOOT
+     10. INITIAL RENDER & SUPABASE CLOUD HYDRATION
      =============================================================== */
   async function hydrateFromCloud() {
     if (!DB.isConfigured()) return;
@@ -1539,7 +1755,11 @@
     }
   }
 
-  applyFullLanguage(false);
+  syncLibLangButtons();
+  syncGalLangButtons();
+  renderHome();
+  renderLibrary();
+  renderBooks();
   selectEpisode(episodes[0], false);
   go(location.hash.slice(1) || 'home');
 
