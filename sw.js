@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aftab-archive-v11';
+const CACHE_NAME = 'aftab-archive-v12';
 const ASSETS = [
   './',
   './index.html',
