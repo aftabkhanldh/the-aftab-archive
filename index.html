@@ -586,14 +586,113 @@
       </div>
     </div>
 
-    <div class="card legacy-card about-reactive">
-      <span class="kicker">DIGITAL LEGACY CHARTER</span>
-      <h3 style="margin:6px 0 10px">Built to outlive its creator.</h3>
-      <p class="lead" style="margin-bottom:0">
-        Yeh archive kisi temporary algorithm ya social-media feed ke liye nahi bana. Har essay permanent structure,
-        author attribution, date history aur exportable format mein preserve hota hai —
-        taaki aane wale dashakon mein bhi jo log zindagi, vigyaan aur astitva ko samajhna chahein, woh yahan se seekh sakein.
-      </p>
+    <div class="card legacy-card about-reactive" id="legacyCard">
+      <span class="legacy-corner tl" aria-hidden="true"></span>
+      <span class="legacy-corner tr" aria-hidden="true"></span>
+      <span class="legacy-corner bl" aria-hidden="true"></span>
+      <span class="legacy-corner br" aria-hidden="true"></span>
+
+      <div class="legacy-grid">
+        <div class="legacy-stage" id="legacyStage" role="button" tabindex="0" aria-label="Memento Mori Digital Legacy Emblem — Click to emit astral pulse">
+          <canvas id="legacyCanvas" class="legacy-canvas" aria-hidden="true"></canvas>
+          <div class="legacy-astral-halo" aria-hidden="true"></div>
+          <div class="legacy-orbit-outer" aria-hidden="true"></div>
+          <div class="legacy-orbit-inner" aria-hidden="true"></div>
+          <div class="legacy-shockwave" id="legacyShockwave" aria-hidden="true"></div>
+
+          <svg class="legacy-skull-svg" viewBox="0 0 180 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="skullGold" x1="36" y1="54" x2="144" y2="188" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff4da"/>
+                <stop offset="38%" stop-color="#f3c78e"/>
+                <stop offset="75%" stop-color="#c8743a"/>
+                <stop offset="100%" stop-color="#f3c78e"/>
+              </linearGradient>
+              <radialGradient id="skullFill" cx="50%" cy="42%" r="58%">
+                <stop offset="0%" stop-color="#221711"/>
+                <stop offset="65%" stop-color="#110b08"/>
+                <stop offset="100%" stop-color="#070403"/>
+              </radialGradient>
+              <radialGradient id="eyeFlame" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff6d6" stop-opacity="0.95"/>
+                <stop offset="48%" stop-color="#f3c78e" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#c8743a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="soulWisp" x1="90" y1="66" x2="90" y2="8" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f3c78e" stop-opacity="0.72"/>
+                <stop offset="52%" stop-color="#fff3d6" stop-opacity="0.48"/>
+                <stop offset="100%" stop-color="#9ed8ff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="soulWispCyan" x1="90" y1="68" x2="90" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#9ed8ff" stop-opacity="0.45"/>
+                <stop offset="60%" stop-color="#f3c78e" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#9ed8ff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Rising Astral Consciousness Wisps -->
+            <path class="skull-wisp wisp-a" d="M90 66 C82 48 98 34 88 14" stroke="url(#soulWisp)" stroke-width="2.1" stroke-linecap="round"/>
+            <path class="skull-wisp wisp-b" d="M84 68 C72 52 78 36 69 18" stroke="url(#soulWispCyan)" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="skull-wisp wisp-c" d="M96 68 C108 50 102 35 111 19" stroke="url(#soulWisp)" stroke-width="1.5" stroke-linecap="round"/>
+            <circle class="skull-crown-spark" cx="90" cy="40" r="2.2" fill="#fff4da"/>
+
+            <!-- Levitating Skull Group -->
+            <g class="skull-head">
+              <!-- Outer Cranium & Cheekbones -->
+              <path d="M90 64 C61 64 42 84 42 112 C42 128 49 140 57 148 C60 151 61 155 61 160 L61 169 C61 175 66 179 72 180 L72 190 C72 193 74.5 195 77.5 195 L102.5 195 C105.5 195 108 193 108 190 L108 180 C114 179 119 175 119 169 L119 160 C119 155 120 151 123 148 C131 140 138 128 138 112 C138 84 119 64 90 64 Z"
+                    fill="url(#skullFill)" stroke="url(#skullGold)" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- Temporal & Cranial Engraving Lines -->
+              <path d="M55 96 C62 82 74 74 90 74 C106 74 118 82 125 96" stroke="url(#skullGold)" stroke-width="0.9" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+              <path d="M52 135 C58 139 63 142 66 146 M128 135 C122 139 117 142 114 146" stroke="url(#skullGold)" stroke-width="1.05" stroke-opacity="0.58" stroke-linecap="round"/>
+
+              <!-- Forehead Celestial Third-Eye Crest -->
+              <path d="M90 83 L92.6 89 L98.5 91.5 L92.6 94 L90 100 L87.4 94 L81.5 91.5 L87.4 89 Z" fill="#f3c78e" fill-opacity="0.72"/>
+              <circle cx="90" cy="91.5" r="9.5" stroke="#f3c78e" stroke-opacity="0.28" stroke-width="0.8"/>
+
+              <!-- Eye Sockets + Interactive Starlight Ignition -->
+              <g class="skull-eye-wrap">
+                <path class="skull-eye-socket" d="M56 122 C56 112 65 107 74 110 C80 112 82 119 80 126 C78 132 70 135 63 133 C58 131 56 127 56 122 Z"
+                      fill="#060403" stroke="url(#skullGold)" stroke-width="1.45"/>
+                <circle class="skull-eye-glow" cx="69" cy="121" r="11" fill="url(#eyeFlame)"/>
+                <circle class="skull-eye" cx="69" cy="121" r="2.6" fill="#fff4d6"/>
+
+                <path class="skull-eye-socket" d="M124 122 C124 112 115 107 106 110 C100 112 98 119 100 126 C102 132 110 135 117 133 C122 131 124 127 124 122 Z"
+                      fill="#060403" stroke="url(#skullGold)" stroke-width="1.45"/>
+                <circle class="skull-eye-glow" cx="111" cy="121" r="11" fill="url(#eyeFlame)"/>
+                <circle class="skull-eye" cx="111" cy="121" r="2.6" fill="#fff4d6"/>
+              </g>
+
+              <!-- Nasal Cavity -->
+              <path d="M90 130 L83.5 147 C85.5 149 87.8 148.2 90 146.5 C92.2 148.2 94.5 149 96.5 147 Z"
+                    fill="#060403" stroke="url(#skullGold)" stroke-width="1.25" stroke-linejoin="round"/>
+              <line x1="90" y1="133" x2="90" y2="146" stroke="url(#skullGold)" stroke-width="0.9" stroke-opacity="0.65"/>
+
+              <!-- Maxilla & Engraved Teeth -->
+              <path d="M72 178 L108 178" stroke="url(#skullGold)" stroke-width="1.25"/>
+              <line x1="78" y1="178" x2="78" y2="194" stroke="url(#skullGold)" stroke-width="1.15" stroke-opacity="0.82"/>
+              <line x1="84" y1="178" x2="84" y2="195" stroke="url(#skullGold)" stroke-width="1.15" stroke-opacity="0.82"/>
+              <line x1="90" y1="178" x2="90" y2="195" stroke="url(#skullGold)" stroke-width="1.25" stroke-opacity="0.9"/>
+              <line x1="96" y1="178" x2="96" y2="195" stroke="url(#skullGold)" stroke-width="1.15" stroke-opacity="0.82"/>
+              <line x1="102" y1="178" x2="102" y2="194" stroke="url(#skullGold)" stroke-width="1.15" stroke-opacity="0.82"/>
+            </g>
+          </svg>
+
+          <span class="legacy-stage-hint mono" aria-hidden="true">MEMENTO MORI</span>
+        </div>
+
+        <div class="legacy-copy">
+          <span class="kicker" id="legacyKicker">DIGITAL LEGACY · AFTERLIFE OF A MIND</span>
+          <h3 class="legacy-title" id="legacyTitle" lang="hi">जिस दिन मैं नहीं रहूँगा, ये दिमाग़ फिर भी साँस लेगा।</h3>
+          <p class="lead legacy-body" id="legacyBody" lang="hi">
+            एक दिन ये जिस्म ख़ामोश हो जाएगा और उसी तारों की धूल में मिल जाएगा जहाँ से आया था — और ज़माना फिर भी वही पुराना शोर मचाता रहेगा। लेकिन ख़याल जिस्म के साथ नहीं मरते। मैंने ये Archive किसी temporary algorithm या social media की तालियों के लिए नहीं बनाया। यहाँ लिखा हर सवाल, हर निबंध और हर सच इस तरह महफ़ूज़ है कि मेरे जाने के कई दशक बाद भी, जब कोई अकेला दिमाग़ रात के सन्नाटे में ज़िंदगी, ब्रह्मांड और वजूद के मायने ढूँढेगा — तो उसे यहाँ मेरी आवाज़ और मेरा नज़रिया ज़िंदा मिलेगा।
+          </p>
+          <div class="legacy-seal" id="legacySeal">
+            <span class="legacy-seal-gem" aria-hidden="true">✦</span>
+            <span id="legacySealText" lang="hi">“जिस्म फ़ानी है, सवाल अमर हैं।” — Aftab Khan</span>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

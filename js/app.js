@@ -1549,6 +1549,47 @@
         .join('');
     }
 
+    const LEGACY_COPY = {
+      hi: {
+        kicker: 'DIGITAL LEGACY · AFTERLIFE OF A MIND',
+        title: 'जिस दिन मैं नहीं रहूँगा, ये दिमाग़ फिर भी साँस लेगा।',
+        body: 'एक दिन ये जिस्म ख़ामोश हो जाएगा और उसी तारों की धूल में मिल जाएगा जहाँ से आया था — और ज़माना फिर भी वही पुराना शोर मचाता रहेगा। लेकिन ख़याल जिस्म के साथ नहीं मरते। मैंने ये Archive किसी temporary algorithm या social media की तालियों के लिए नहीं बनाया। यहाँ लिखा हर सवाल, हर निबंध और हर सच इस तरह महफ़ूज़ है कि मेरे जाने के कई दशक बाद भी, जब कोई अकेला दिमाग़ रात के सन्नाटे में ज़िंदगी, ब्रह्मांड और वजूद के मायने ढूँढेगा — तो उसे यहाँ मेरी आवाज़ और मेरा नज़रिया ज़िंदा मिलेगा।',
+        seal: '“जिस्म फ़ानी है, सवाल अमर हैं।” — Aftab Khan'
+      },
+      en: {
+        kicker: 'DIGITAL LEGACY · AFTERLIFE OF A MIND',
+        title: 'Built to Outlive Its Creator.',
+        body: 'One day this body will fall silent and return to the stardust it was borrowed from — while the crowd keeps chasing noise. Thoughts do not have to die with the brain that sparked them. This archive was never built for fleeting algorithms or applause. Every essay, scar, and question preserved here is an enduring vessel — so decades after I am gone, whenever a solitary mind searches for truth in the dark, a piece of my consciousness will still be awake here.',
+        seal: '“Flesh fades. Questions remain.” — Aftab Khan'
+      }
+    };
+
+    const legacyCard = $('#legacyCard');
+    const legacyStage = $('#legacyStage');
+    const legacyCanvas = $('#legacyCanvas');
+    const legacyShockwave = $('#legacyShockwave');
+    const legacyKicker = $('#legacyKicker');
+    const legacyTitle = $('#legacyTitle');
+    const legacyBody = $('#legacyBody');
+    const legacySealText = $('#legacySealText');
+
+    function renderLegacyCopy() {
+      const c = LEGACY_COPY[aboutLang] || LEGACY_COPY.hi;
+      if (legacyKicker) legacyKicker.textContent = c.kicker;
+      if (legacyTitle) {
+        legacyTitle.textContent = c.title;
+        legacyTitle.setAttribute('lang', aboutLang);
+      }
+      if (legacyBody) {
+        legacyBody.textContent = c.body;
+        legacyBody.setAttribute('lang', aboutLang);
+      }
+      if (legacySealText) {
+        legacySealText.textContent = c.seal;
+        legacySealText.setAttribute('lang', aboutLang);
+      }
+    }
+
     function setAboutLanguage(nextLang, animateShayari = true) {
       if (nextLang !== 'hi' && nextLang !== 'en') return;
       if (nextLang === aboutLang) return;
@@ -1556,6 +1597,7 @@
       try { localStorage.setItem('aftab_about_lang', aboutLang); } catch (_) {}
       syncAboutLangButtons();
       renderChapters(true);
+      renderLegacyCopy();
       if (shayariBody && animateShayari) {
         shayariBody.classList.add('shayari-switching');
         setTimeout(() => {
@@ -1696,7 +1738,171 @@
 
     syncAboutLangButtons();
     renderChapters(false);
+    renderLegacyCopy();
     renderShayariLines(aboutLang);
+
+    let legacyRaf = 0;
+    let legacyBoost = 0;
+    const legacyCtx = legacyCanvas ? legacyCanvas.getContext('2d') : null;
+    const soulParticles = [];
+    let legacyW = 224;
+    let legacyH = 244;
+
+    function resizeLegacyCanvas() {
+      if (!legacyCanvas || !legacyStage) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const rect = legacyStage.getBoundingClientRect();
+      legacyW = Math.max(160, Math.round(rect.width || 224));
+      legacyH = Math.max(180, Math.round(rect.height || 244));
+      legacyCanvas.width = Math.round(legacyW * dpr);
+      legacyCanvas.height = Math.round(legacyH * dpr);
+      if (legacyCtx) legacyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnSoulMote(boosted = false) {
+      const crownX = legacyW * 0.5 + (Math.random() - 0.5) * 26;
+      const crownY = legacyH * 0.34 + (Math.random() - 0.5) * 10;
+      const isCyan = Math.random() < 0.36;
+      soulParticles.push({
+        x: crownX,
+        y: crownY,
+        vx: (Math.random() - 0.5) * (boosted ? 0.9 : 0.42),
+        vy: -(0.38 + Math.random() * (boosted ? 1.15 : 0.65)),
+        r: (boosted ? 1.5 : 1.0) + Math.random() * 1.6,
+        alpha: 0.72 + Math.random() * 0.25,
+        life: 0,
+        maxLife: (boosted ? 46 : 64) + Math.random() * 34,
+        phase: Math.random() * Math.PI * 2,
+        cyan: isCyan
+      });
+      if (soulParticles.length > 46) soulParticles.shift();
+    }
+
+    function stopLegacyCanvas() {
+      if (legacyRaf) {
+        cancelAnimationFrame(legacyRaf);
+        legacyRaf = 0;
+      }
+    }
+
+    function drawLegacyFrame(now) {
+      if (!legacyCtx || !aboutEl.classList.contains('on') || document.hidden || reducedMotion) {
+        legacyRaf = 0;
+        return;
+      }
+      const t = now * 0.001;
+      legacyBoost = Math.max(0, legacyBoost - 0.018);
+      legacyCtx.clearRect(0, 0, legacyW, legacyH);
+
+      // Translucent astral consciousness ribbons rising from skull crown
+      const cx = legacyW * 0.5;
+      const cy = legacyH * 0.35;
+      const ribbonCount = 3;
+      for (let i = 0; i < ribbonCount; i++) {
+        const sway = Math.sin(t * (1.2 + i * 0.3) + i * 2.1) * (10 + i * 3);
+        const topX = cx + sway + (i - 1) * 11;
+        const topY = legacyH * (0.06 + i * 0.02);
+        const grad = legacyCtx.createLinearGradient(cx, cy, topX, topY);
+        if (i === 1) {
+          grad.addColorStop(0, `rgba(158, 216, 255, ${0.22 + legacyBoost * 0.2})`);
+          grad.addColorStop(0.55, `rgba(243, 199, 142, ${0.18 + legacyBoost * 0.16})`);
+          grad.addColorStop(1, 'rgba(158, 216, 255, 0)');
+        } else {
+          grad.addColorStop(0, `rgba(243, 199, 142, ${0.26 + legacyBoost * 0.22})`);
+          grad.addColorStop(0.55, `rgba(255, 240, 206, ${0.16 + legacyBoost * 0.14})`);
+          grad.addColorStop(1, 'rgba(243, 199, 142, 0)');
+        }
+        legacyCtx.beginPath();
+        legacyCtx.moveTo(cx + (i - 1) * 6, cy + 4);
+        legacyCtx.bezierCurveTo(
+          cx - sway * 0.8 + (i - 1) * 12,
+          cy - legacyH * 0.11,
+          topX + sway * 0.45,
+          cy - legacyH * 0.22,
+          topX,
+          topY
+        );
+        legacyCtx.strokeStyle = grad;
+        legacyCtx.lineWidth = (i === 0 ? 2.4 : 1.7) + legacyBoost * 1.1;
+        legacyCtx.lineCap = 'round';
+        legacyCtx.stroke();
+      }
+
+      if (Math.random() < (0.34 + legacyBoost * 0.45)) spawnSoulMote(legacyBoost > 0.25);
+
+      for (let i = soulParticles.length - 1; i >= 0; i--) {
+        const p = soulParticles[i];
+        p.life++;
+        if (p.life >= p.maxLife) {
+          soulParticles.splice(i, 1);
+          continue;
+        }
+        const progress = p.life / p.maxLife;
+        p.x += p.vx + Math.sin(t * 2.4 + p.phase) * 0.25;
+        p.y += p.vy;
+        const a = p.alpha * (1 - progress) * Math.min(1, progress * 5);
+        legacyCtx.beginPath();
+        legacyCtx.arc(p.x, p.y, p.r * (1 - progress * 0.35), 0, Math.PI * 2);
+        legacyCtx.fillStyle = p.cyan
+          ? `rgba(170, 224, 255, ${a.toFixed(3)})`
+          : `rgba(243, 199, 142, ${a.toFixed(3)})`;
+        legacyCtx.fill();
+      }
+
+      legacyRaf = requestAnimationFrame(drawLegacyFrame);
+    }
+
+    function startLegacyCanvas() {
+      if (!legacyCtx || reducedMotion || !aboutEl.classList.contains('on') || document.hidden) return;
+      resizeLegacyCanvas();
+      if (!legacyRaf) legacyRaf = requestAnimationFrame(drawLegacyFrame);
+    }
+
+    function triggerLegacyPulse(e) {
+      if (legacyShockwave) {
+        legacyShockwave.classList.remove('burst');
+        void legacyShockwave.offsetWidth;
+        legacyShockwave.classList.add('burst');
+      }
+      if (legacyCard) {
+        legacyCard.classList.add('is-pulsing');
+        setTimeout(() => legacyCard.classList.remove('is-pulsing'), 780);
+      }
+      legacyBoost = 1;
+      for (let i = 0; i < 14; i++) spawnSoulMote(true);
+      if (legacyStage) {
+        const r = legacyStage.getBoundingClientRect();
+        const cx = e && typeof e.clientX === 'number' ? e.clientX : r.left + r.width * 0.5;
+        const cy = e && typeof e.clientY === 'number' ? e.clientY : r.top + r.height * 0.36;
+        spawnSparks(cx, cy, 12);
+      }
+    }
+
+    if (legacyStage) {
+      legacyStage.addEventListener('click', triggerLegacyPulse);
+      legacyStage.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerLegacyPulse();
+        }
+      });
+      legacyStage.addEventListener('mouseenter', () => { legacyBoost = Math.max(legacyBoost, 0.72); });
+    }
+
+    if (legacyCard) {
+      legacyCard.addEventListener('touchstart', () => {
+        legacyCard.classList.add('is-touched');
+        legacyBoost = Math.max(legacyBoost, 0.85);
+      }, { passive: true });
+      legacyCard.addEventListener('touchend', () => {
+        setTimeout(() => legacyCard.classList.remove('is-touched'), 850);
+      }, { passive: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLegacyCanvas();
+      else if (aboutEl.classList.contains('on')) startLegacyCanvas();
+    });
 
     let railRaf = 0;
     function updateStoryRail() {
@@ -1710,16 +1916,23 @@
     }
 
     function scheduleRailUpdate() {
-      if (!aboutEl.classList.contains('on') || railRaf) return;
-      railRaf = requestAnimationFrame(updateStoryRail);
+      if (!aboutEl.classList.contains('on')) {
+        stopLegacyCanvas();
+        return;
+      }
+      if (!railRaf) railRaf = requestAnimationFrame(updateStoryRail);
     }
 
     window.addEventListener('scroll', scheduleRailUpdate, { passive: true });
-    window.addEventListener('resize', scheduleRailUpdate, { passive: true });
+    window.addEventListener('resize', () => {
+      scheduleRailUpdate();
+      if (aboutEl.classList.contains('on')) resizeLegacyCanvas();
+    }, { passive: true });
 
     syncAboutView = () => {
       requestAnimationFrame(() => {
         updateStoryRail();
+        startLegacyCanvas();
         [...aboutEl.querySelectorAll('.story-chapter'), shayariCard].filter(Boolean).forEach(el => {
           const r = el.getBoundingClientRect();
           if (r.top < window.innerHeight * 0.92) el.classList.add('in-view');
