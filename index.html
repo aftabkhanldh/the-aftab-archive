@@ -17,6 +17,173 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Hind:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+Devanagari:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
+  <style>
+  .archive-apk-btn {
+    position: relative;
+    display: inline-flex;
+    padding: 1.5px;
+    border-radius: 16px;
+    overflow: hidden;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(167, 139, 250, 0.14);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    vertical-align: middle;
+  }
+
+  /* Rotating Singularity Comet Border */
+  .archive-apk-btn::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 240%;
+    aspect-ratio: 1 / 1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg 210deg,
+      rgba(167, 139, 250, 0.75) 260deg,
+      rgba(245, 208, 97, 0.95) 310deg,
+      rgba(56, 189, 248, 0.85) 345deg,
+      transparent 360deg
+    );
+    transform: translate(-50%, -50%);
+    animation: archive-orbit-spin 4.2s linear infinite;
+  }
+
+  .archive-apk-btn:hover {
+    transform: translateY(-3px) scale(1.015);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), 0 0 32px rgba(245, 208, 97, 0.24);
+  }
+
+  .archive-apk-btn:hover::before {
+    animation-duration: 2s;
+  }
+
+  .archive-apk-btn:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .archive-apk-inner {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 18px;
+    border-radius: 14.5px;
+    background: radial-gradient(circle at top left, rgba(30, 27, 56, 0.95), rgba(8, 10, 18, 0.96));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+    color: #f8fafc;
+    font-family: inherit;
+  }
+
+  /* Left Glowing Icon Orb */
+  .archive-apk-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(245, 208, 97, 0.18), rgba(167, 139, 250, 0.18));
+    border: 1px solid rgba(245, 208, 97, 0.35);
+    color: #f5d061;
+    flex-shrink: 0;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .archive-apk-btn:hover .archive-apk-orb {
+    background: linear-gradient(135deg, rgba(245, 208, 97, 0.3), rgba(167, 139, 250, 0.3));
+    transform: rotate(-4deg);
+  }
+
+  .archive-apk-btn:hover .archive-apk-icon {
+    animation: archive-drop-bounce 0.85s ease infinite;
+  }
+
+  .archive-apk-copy {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    line-height: 1.2;
+  }
+
+  .archive-apk-kicker {
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    color: #c4b5fd;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .archive-apk-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: #ffffff;
+  }
+
+  /* Right Version Badge */
+  .archive-apk-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #f5d061;
+    background: rgba(245, 208, 97, 0.1);
+    border: 1px solid rgba(245, 208, 97, 0.28);
+    white-space: nowrap;
+  }
+
+  .archive-apk-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: archive-pulse 1.8s ease-in-out infinite;
+  }
+
+  /* Glass Shimmer Sweep */
+  .archive-apk-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
+  .archive-apk-btn:hover .archive-apk-shimmer {
+    animation: archive-sweep 0.85s ease forwards;
+  }
+
+  @keyframes archive-orbit-spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes archive-drop-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+  }
+
+  @keyframes archive-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.75); }
+  }
+
+  @keyframes archive-sweep {
+    to { transform: translateX(120%); }
+  }
+</style>
   <meta name="google-site-verification" content="kwmM6Bzn0WEU2-mpY-sMMkPFSoKct8W1dqtEzHU-V3U" />
   <link rel="canonical" href="https://the-aftab-archive.vercel.app/">
   <meta name="author" content="Aftab Khan">
@@ -491,5 +658,18 @@
 <script src="js/supabase-client.js"></script>
 <script src="js/visuals.js"></script>
 <script src="js/app.js"></script>
+  <script>
+  (() => {
+    const apkBtn = document.getElementById('archiveApkBtn');
+    const apkLabel = document.getElementById('archiveApkLabel');
+    if (apkBtn && apkLabel) {
+      apkBtn.addEventListener('click', () => {
+        const original = apkLabel.textContent;
+        apkLabel.textContent = 'Starting Download… ✦';
+        setTimeout(() => { apkLabel.textContent = original; }, 2600);
+      });
+    }
+  })();
+</script>
 </body>
 </html>
