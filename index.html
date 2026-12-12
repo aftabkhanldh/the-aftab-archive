@@ -53,7 +53,7 @@
   <canvas id="introCanvas"></canvas>
   <div class="intro-vignette" aria-hidden="true"></div>
   <div class="intro-copy" id="introCopy">
-    <p class="intro-kicker">FROM SINGULARITY TO CONSCIOUSNESS</p>
+    <p class="intro-kicker" data-i18n="introKicker">FROM SINGULARITY TO CONSCIOUSNESS</p>
     <div class="intro-divider" aria-hidden="true">
       <span class="intro-line"></span>
       <span class="intro-star">✦</span>
@@ -65,9 +65,9 @@
       <span class="intro-star">✦</span>
       <span class="intro-line"></span>
     </div>
-    <p class="intro-sub">BY AFTAB KHAN · A MIND · A UNIVERSE · AN EVERLASTING ARCHIVE</p>
+    <p class="intro-sub" data-i18n="introSub">BY AFTAB KHAN · A MIND · A UNIVERSE · AN EVERLASTING ARCHIVE</p>
   </div>
-  <button class="intro-skip" id="introSkip" type="button">Enter Archive ↗</button>
+  <button class="intro-skip" id="introSkip" type="button" data-i18n="introSkip">Enter Archive ↗</button>
 </div>
 
 <!-- ==================== LIVE DEEP UNIVERSE CANVAS ==================== -->
@@ -80,32 +80,66 @@
 <header class="top">
   <a class="brand" href="#home" data-go="home" aria-label="The Aftab Archive Home">
     <span class="brand-emblem" aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="38" height="38">
+      <svg class="brand-svg" viewBox="0 0 64 64" width="42" height="42">
         <defs>
-          <radialGradient id="akOrb" cx="35%" cy="30%" r="72%">
-            <stop offset="0%" stop-color="#f3c78e"/>
-            <stop offset="58%" stop-color="#c8743a"/>
-            <stop offset="100%" stop-color="#3f1b08"/>
+          <radialGradient id="akObsidian" cx="42%" cy="30%" r="74%">
+            <stop offset="0%" stop-color="#24150c"/>
+            <stop offset="60%" stop-color="#120905"/>
+            <stop offset="100%" stop-color="#070403"/>
           </radialGradient>
+          <linearGradient id="akGold" x1="12%" y1="10%" x2="88%" y2="90%">
+            <stop offset="0%" stop-color="#fff6df"/>
+            <stop offset="38%" stop-color="#f3c78e"/>
+            <stop offset="76%" stop-color="#c8743a"/>
+            <stop offset="100%" stop-color="#b8692e"/>
+          </linearGradient>
+          <linearGradient id="akRays" x1="50%" y1="100%" x2="50%" y2="0%">
+            <stop offset="0%" stop-color="#f3c78e" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#f3c78e" stop-opacity="0"/>
+          </linearGradient>
         </defs>
-        <circle cx="32" cy="32" r="30" fill="url(#akOrb)" stroke="#f3c78e" stroke-opacity="0.55" stroke-width="1.4"/>
-        <!-- Open Book Base -->
-        <path d="M15 41 Q23.5 37 32 41.5 Q40.5 37 49 41 L47.5 47.5 Q40 43.8 32 47.5 Q24 43.8 16.5 47.5 Z" fill="#170d06" opacity="0.92"/>
-        <path d="M32 41.5 L32 47.5" stroke="#f3c78e" stroke-width="1" opacity="0.6"/>
-        <!-- AK Monogram -->
-        <text x="32" y="34" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="18.5" letter-spacing="0.5" fill="#170d06">AK</text>
-        <circle cx="32" cy="11" r="1.6" fill="#170d06"/>
+        <!-- Slow 24s Celestial Astrolabe Ring + Orbiting Star-Spark -->
+        <g class="emblem-orbit">
+          <circle cx="32" cy="32" r="29.5" fill="none" stroke="#f3c78e" stroke-opacity="0.48" stroke-width="0.8" stroke-dasharray="2.4 3.6"/>
+          <circle cx="52.8" cy="11.2" r="2.2" fill="#f3c78e" opacity="0.35"/>
+          <circle cx="52.8" cy="11.2" r="1.15" fill="#fff6df"/>
+        </g>
+        <!-- Inner Medallion -->
+        <circle cx="32" cy="32" r="25.5" fill="url(#akObsidian)" stroke="url(#akGold)" stroke-width="1.25"/>
+        <circle cx="32" cy="32" r="23.5" fill="none" stroke="#f3c78e" stroke-opacity="0.2" stroke-width="0.6"/>
+        <!-- Upward Illumination Rays -->
+        <path d="M32 41 L21.5 16 L42.5 16 Z" fill="url(#akRays)"/>
+        <!-- Pulsing 4-Point Celestial Diamond Star -->
+        <path class="emblem-star" d="M32 9.5 L33.1 12.2 L35.8 13.3 L33.1 14.4 L32 17.1 L30.9 14.4 L28.2 13.3 L30.9 12.2 Z" fill="url(#akGold)"/>
+        <!-- Architectural AK Monogram -->
+        <text x="32" y="34.5" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="17" letter-spacing="0.9" fill="#040201" opacity="0.8" transform="translate(0,0.7)">AK</text>
+        <text x="32" y="34.5" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="17" letter-spacing="0.9" fill="url(#akGold)">AK</text>
+        <!-- Sculpted Open Ancient Book -->
+        <path d="M15.5 40.5 Q23.8 36.8 32 41.2 Q40.2 36.8 48.5 40.5 L46.8 48.2 Q39.5 44.6 32 48.4 Q24.5 44.6 17.2 48.2 Z" fill="url(#akGold)" opacity="0.95"/>
+        <path d="M17.2 41.6 Q24.4 38.4 31.4 42.1 L31.4 47.2 Q24.4 43.8 18.4 47 Z" fill="#140b06" opacity="0.9"/>
+        <path d="M46.8 41.6 Q39.6 38.4 32.6 42.1 L32.6 47.2 Q39.6 43.8 45.6 47 Z" fill="#140b06" opacity="0.9"/>
+        <path d="M32 41.2 L32 48.4" stroke="#fff6df" stroke-width="0.9" stroke-linecap="round"/>
       </svg>
     </span>
     <span class="brand-text">
-      <strong>The Aftab Archive</strong>
-      <small>INTELLECTUAL LEGACY</small>
+      <strong class="brand-wordmark">The Aftab Archive</strong>
+      <small class="brand-sub">
+        <span class="brand-line" aria-hidden="true"></span>
+        <span class="brand-sub-text" data-i18n="brandSub">INTELLECTUAL LEGACY</span>
+        <span class="brand-sub-star" aria-hidden="true">✦</span>
+        <span class="brand-line" aria-hidden="true"></span>
+      </small>
     </span>
   </a>
 
   <nav class="desk" id="deskNav" aria-label="Main Navigation"></nav>
 
   <div class="top-actions">
+    <button class="icon-btn lang-btn" id="langToggleBtn" type="button" title="Switch Language (English / हिन्दी)" aria-label="Switch Language">
+      <span class="lang-opt on" data-lang="en">EN</span>
+      <span class="lang-sep" aria-hidden="true">/</span>
+      <span class="lang-opt" data-lang="hi">हिं</span>
+    </button>
     <button class="icon-btn" id="galaxyToggleBtn" type="button" title="Toggle Live Galaxy (Battery Saver)" aria-label="Toggle Live Galaxy">✦</button>
     <button class="icon-btn" data-go="about" type="button" title="About Aftab Khan" aria-label="About Aftab Khan">AK</button>
   </div>
@@ -119,33 +153,33 @@
     <div class="hero">
       <div class="hero-badge-wrap hero-stagger" style="--stagger:0">
         <span class="hero-orbit-glow" aria-hidden="true"></span>
-        <div class="hero-badge"><span class="pulse-dot"></span> PERSONAL KNOWLEDGE &amp; INTELLECTUAL LEGACY</div>
+        <div class="hero-badge" data-i18n-html="heroBadge"><span class="pulse-dot"></span> PERSONAL KNOWLEDGE &amp; INTELLECTUAL LEGACY</div>
       </div>
 
       <div class="hero-identity hero-stagger" style="--stagger:1">
-        <span class="hero-author-name">AFTAB KHAN</span>
+        <span class="hero-author-name" data-i18n="heroAuthorName">AFTAB KHAN</span>
         <span class="hero-author-sep" aria-hidden="true">·</span>
-        <span class="hero-author-role">INDEPENDENT THINKER · COSMOLOGY, MIND &amp; PHILOSOPHY</span>
+        <span class="hero-author-role" data-i18n-html="heroAuthorRole">INDEPENDENT THINKER · COSMOLOGY, MIND &amp; PHILOSOPHY</span>
       </div>
 
       <p class="hint hero-stagger" style="--stagger:2" id="heroQuestion">Big Bang se pehle kya tha, ya "pehle" ka matlab hi nahi?</p>
-      <h1 class="hero-hi hero-stagger" style="--stagger:3">
+      <h1 class="hero-hi hero-stagger" style="--stagger:3" data-i18n-html="heroHeadline">
         एक दिमाग़।<br>
         एक ब्रह्मांड।
         <i>Ek kabhi na khatam hone wali khoj.</i>
       </h1>
-      <p class="lead hero-stagger" style="--stagger:4">
+      <p class="lead hero-stagger" style="--stagger:4" data-i18n="heroLead">
         Quantum physics, singularity, agnostic inquiry, philosophy aur insaani dimaag ke sawaal —
         likhe, bole aur archive kiye hue. Ek zinda kitaab jo aage bhi seekhne walon ke kaam aaye.
       </p>
-      <div class="quote-inline hero-stagger" style="--stagger:5">
+      <div class="quote-inline hero-stagger" style="--stagger:5" data-i18n-html="heroQuote">
         “Main jawab dene nahi aaya. Main sawaal poochhne aaya hoon — kyunki
         <span>sawaal hi ek zinda dimaag ka sabse imaandaar saboot hai.</span>”
       </div>
       <div class="row hero-cta hero-stagger" style="--stagger:6">
-        <button class="btn pri" data-go="library" type="button">Explore Library ↗</button>
-        <button class="btn" data-go="ai" type="button">Ask Aftab AI ✳</button>
-        <button class="btn ghost" id="replayIntroBtn" type="button">✦ Cosmic Intro</button>
+        <button class="btn pri" data-go="library" type="button" data-i18n="ctaLibrary">Explore Library ↗</button>
+        <button class="btn" data-go="ai" type="button" data-i18n="ctaAi">Ask Aftab AI ✳</button>
+        <button class="btn ghost" id="replayIntroBtn" type="button" data-i18n="ctaIntro">✦ Cosmic Intro</button>
       </div>
 
       <!-- Bespoke Theme-Matched Android Native App Download Card -->
@@ -168,12 +202,12 @@
             </span>
 
             <span class="archive-apk-copy">
-              <span class="archive-apk-kicker">✦ NATIVE ANDROID EDITION</span>
-              <span class="archive-apk-title" id="archiveApkLabel">Download The Archive App</span>
+              <span class="archive-apk-kicker" data-i18n="apkKicker">✦ NATIVE ANDROID EDITION</span>
+              <span class="archive-apk-title" id="archiveApkLabel" data-i18n="apkTitle">Download The Archive App</span>
               <span class="apk-pills">
-                <span class="apk-pill">Offline Reading Room</span>
-                <span class="apk-pill">Aftab AI</span>
-                <span class="apk-pill">Live Sync</span>
+                <span class="apk-pill" data-i18n="apkPill1">Offline Reading Room</span>
+                <span class="apk-pill" data-i18n="apkPill2">Aftab AI</span>
+                <span class="apk-pill" data-i18n="apkPill3">Live Sync</span>
               </span>
             </span>
 
@@ -192,26 +226,26 @@
     </div>
 
     <div class="section-head">
-      <h2 class="sh">Knowledge Domains</h2>
-      <button class="text-link" data-go="library" type="button">All 8 Domains →</button>
+      <h2 class="sh" data-i18n="domainsTitle">Knowledge Domains</h2>
+      <button class="text-link" data-go="library" type="button" data-i18n="domainsLink">All 8 Domains →</button>
     </div>
     <div class="chips scroll" id="homeCats"></div>
 
     <div class="section-head">
-      <h2 class="sh">Universal Questions <small>— Core Essays</small></h2>
-      <button class="text-link" data-go="library" type="button">Open Library →</button>
+      <h2 class="sh" data-i18n-html="universalTitle">Universal Questions <small>— Core Essays</small></h2>
+      <button class="text-link" data-go="library" type="button" data-i18n="universalLink">Open Library →</button>
     </div>
     <div class="list" id="homeUniversal"></div>
 
     <div class="card manifesto-card">
-      <span class="kicker">EXISTENTIAL NOTE</span>
-      <p class="manifesto-quote">
+      <span class="kicker" data-i18n="manifestoKicker">EXISTENTIAL NOTE</span>
+      <p class="manifesto-quote" data-i18n-html="manifestoQuote">
         “Nihilism ka matlab yeh nahi ki zindagi bekaar hai — matlab yeh hai ki upar se koi script thopi nahi gayi.
         <em>Matlab dhoondhna band karo, matlab banana shuru karo.</em>”
       </p>
       <div class="manifesto-foot">
-        <span>— Aftab Khan</span>
-        <span>EXPLORE · QUESTION · UNDERSTAND · PRESERVE</span>
+        <span data-i18n="manifestoAuthor">— Aftab Khan</span>
+        <span data-i18n="manifestoTagline">EXPLORE · QUESTION · UNDERSTAND · PRESERVE</span>
       </div>
     </div>
   </section>
@@ -220,25 +254,25 @@
   <section class="view" id="library">
     <div class="page-head">
       <div>
-        <span class="kicker">01 / DIGITAL ARCHIVE</span>
-        <h2 class="pg">Knowledge Library</h2>
+        <span class="kicker" data-i18n="libKicker">01 / DIGITAL ARCHIVE</span>
+        <h2 class="pg" data-i18n="libTitle">Knowledge Library</h2>
       </div>
       <div class="seg compact" id="libTabs">
-        <button class="on" data-ltab="essays" type="button">Essays</button>
-        <button data-ltab="books" type="button">Books &amp; Credits</button>
-        <button data-ltab="saved" type="button">Saved</button>
+        <button class="on" data-ltab="essays" type="button" data-i18n="tabEssays">Essays</button>
+        <button data-ltab="books" type="button" data-i18n="tabBooks">Books &amp; Credits</button>
+        <button data-ltab="saved" type="button" data-i18n="tabSaved">Saved</button>
       </div>
     </div>
 
     <div id="libEssaysPanel">
-      <input class="search" id="search" type="search" placeholder="Search — God, Big Bang, Nihilism, Free Will, Quantum…" aria-label="Search library">
+      <input class="search" id="search" type="search" placeholder="Search — God, Big Bang, Nihilism, Free Will, Quantum…" data-i18n-placeholder="searchPlaceholder" aria-label="Search library">
       <div class="chips scroll" id="cats"></div>
       <div class="chips scroll" id="stats"></div>
       <div class="list" id="libList"></div>
     </div>
 
     <div id="libBooksPanel" hidden>
-      <p class="lead" style="margin-bottom:14px">
+      <p class="lead" style="margin-bottom:14px" data-i18n="booksLead">
         In books, scientists aur philosophers ne meri thinking aur is archive ki buniyad ko shape kiya hai.
         Har essay mein inka proper intellectual credit diya gaya hai.
       </p>
@@ -254,15 +288,15 @@
   <section class="view" id="gallery">
     <div class="page-head">
       <div>
-        <span class="kicker">02 / VISUAL ARCHIVE</span>
-        <h2 class="pg">Cosmos, Mind &amp; Existence</h2>
+        <span class="kicker" data-i18n="galKicker">02 / VISUAL ARCHIVE</span>
+        <h2 class="pg" data-i18n="galTitle">Cosmos, Mind &amp; Existence</h2>
       </div>
       <span class="mono gallery-count" id="galleryCount">100 Artifacts</span>
     </div>
-    <p class="lead">
+    <p class="lead" data-i18n="galLead">
       Deep space singularities, quantum paradoxes, evolution, God &amp; existential philosophy, aur human neuroscience ke 100 curated visual artifacts — har ek apne Universal Fact ke saath.
     </p>
-    <input class="search" id="gallerySearch" type="search" placeholder="Filter 100 artifacts — Black Hole, Sisyphus, DNA, Neurons, Entanglement, God…" aria-label="Search visual archive">
+    <input class="search" id="gallerySearch" type="search" placeholder="Filter 100 artifacts — Black Hole, Sisyphus, DNA, Neurons, Entanglement, God…" data-i18n-placeholder="galSearchPlaceholder" aria-label="Search visual archive">
     <div class="chips scroll" id="galleryFilters"></div>
     <div class="gallery-grid" id="galleryGrid"></div>
     <div class="gallery-more-wrap" id="galleryMoreWrap" hidden>
@@ -274,11 +308,11 @@
   <section class="view" id="voice">
     <div class="page-head">
       <div>
-        <span class="kicker">03 / SPOKEN REFLECTIONS</span>
-        <h2 class="pg">The Voice</h2>
+        <span class="kicker" data-i18n="voiceKicker">03 / SPOKEN REFLECTIONS</span>
+        <h2 class="pg" data-i18n="voiceTitle">The Voice</h2>
       </div>
     </div>
-    <p class="lead">
+    <p class="lead" data-i18n="voiceLead">
       Spoken essays, late-night reflections aur recorded discussions — kyunki har khayal sirf kagaz par nahi, awaaz mein bhi zinda rehta hai.
     </p>
 
@@ -303,12 +337,12 @@
       <video id="vid" controls playsinline hidden class="voice-video"></video>
 
       <details class="transcript-box" open>
-        <summary>Read Spoken Transcript</summary>
+        <summary data-i18n="voiceTranscript">Read Spoken Transcript</summary>
         <div class="transcript-body" id="vTranscript"></div>
       </details>
     </div>
 
-    <h3 class="sh">All Episodes</h3>
+    <h3 class="sh" data-i18n="voiceEpisodesTitle">All Episodes</h3>
     <div class="list" id="voiceEpisodes"></div>
   </section>
 
@@ -316,14 +350,14 @@
   <section class="view" id="ai">
     <div class="page-head">
       <div>
-        <span class="kicker">04 / DUAL-LAYER ARCHIVE INTELLIGENCE</span>
-        <h2 class="pg">Aftab AI</h2>
+        <span class="kicker" data-i18n="aiKicker">04 / DUAL-LAYER ARCHIVE INTELLIGENCE</span>
+        <h2 class="pg" data-i18n="aiTitle">Aftab AI</h2>
       </div>
     </div>
 
     <div class="seg" id="aiModes">
-      <button class="on" data-m="k" type="button">Explore Knowledge</button>
-      <button data-m="a" type="button">Explore Aftab's Mind</button>
+      <button class="on" data-m="k" type="button" data-i18n="aiModeK">Explore Knowledge</button>
+      <button data-m="a" type="button" data-i18n="aiModeA">Explore Aftab's Mind</button>
     </div>
     <p class="mode-note" id="aiModeNote">
       <strong>Explore Knowledge:</strong> Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar.
@@ -337,16 +371,16 @@
 
       <div class="chat" id="chatBox">
         <div class="bub ai">
-          <span class="ai-layer-tag">ARCHIVE INTELLIGENCE · ONLINE</span>
-          Brahmaand 13.8 arab saal se khamosh hai — par sawaal poochhna kabhi band nahi hua.
-          <strong>Quantum reality, Ishwar ka wajood, consciousness, ya Aftab ke documented khayal</strong> — aaj kis raaz ko kholna hai?
+          <span class="ai-layer-tag" data-i18n="aiWelcomeTag">ARCHIVE INTELLIGENCE · ONLINE</span>
+          <span data-i18n-html="aiWelcomeBody">Brahmaand 13.8 arab saal se khamosh hai — par sawaal poochhna kabhi band nahi hua.
+          <strong>Quantum reality, Ishwar ka wajood, consciousness, ya Aftab ke documented khayal</strong> — aaj kis raaz ko kholna hai?</span>
         </div>
       </div>
 
       <div class="chips scroll" id="aiSuggestions"></div>
 
       <form class="send" id="chatForm">
-        <input id="chatIn" placeholder="Koi bhi gehra sawaal poochho (Hindi / English / Hinglish)…" autocomplete="off" aria-label="Ask Aftab AI">
+        <input id="chatIn" placeholder="Koi bhi gehra sawaal poochho (Hindi / English / Hinglish)…" data-i18n-placeholder="aiInputPlaceholder" autocomplete="off" aria-label="Ask Aftab AI">
         <button type="submit" aria-label="Send question">↑</button>
       </form>
     </div>
@@ -356,11 +390,11 @@
   <section class="view" id="connect">
     <div class="page-head">
       <div>
-        <span class="kicker">05 / DIRECT PRIVATE MESSAGING</span>
-        <h2 class="pg">Chat with AK</h2>
+        <span class="kicker" data-i18n="connKicker">05 / DIRECT PRIVATE MESSAGING</span>
+        <h2 class="pg" data-i18n="connTitle">Chat with AK</h2>
       </div>
     </div>
-    <p class="lead">
+    <p class="lead" data-i18n="connLead">
       Koi sawaal, disagreement, life perspective ya idea share karna ho — apna private account sign in karo aur seedha chat karo.
       Jab bhi Aftab reply karenge, yahin live dikh jayega.
     </p>
@@ -368,21 +402,21 @@
     <!-- Visitor Account Login / Signup Gate -->
     <div class="card visitor-card" id="visitorGate">
       <div class="seg compact" id="visAuthTabs" style="margin-bottom:16px">
-        <button class="on" data-vauth="login" type="button">Sign In</button>
-        <button data-vauth="signup" type="button">Create Account</button>
+        <button class="on" data-vauth="login" type="button" data-i18n="connSignIn">Sign In</button>
+        <button data-vauth="signup" type="button" data-i18n="connCreateAcc">Create Account</button>
       </div>
 
       <form class="form" id="visitorAuthForm">
-        <label id="visNameWrap" hidden>Your Name
-          <input name="name" id="visName" placeholder="e.g. Aarav / Sara" autocomplete="name">
+        <label id="visNameWrap" hidden><span data-i18n="connName">Your Name</span>
+          <input name="name" id="visName" placeholder="e.g. Aarav / Sara" data-i18n-placeholder="connNamePh" autocomplete="name">
         </label>
-        <label>Email
+        <label><span data-i18n="connEmail">Email</span>
           <input name="email" id="visEmail" type="email" required placeholder="you@example.com" autocomplete="email">
         </label>
-        <label>Password <small>(taaki sirf tum apni private chat aur AK ke replies dekh sako)</small>
-          <input name="password" id="visPass" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password">
+        <label><span data-i18n-html="connPassLabel">Password <small>(taaki sirf tum apni private chat aur AK ke replies dekh sako)</small></span>
+          <input name="password" id="visPass" type="password" required minlength="6" placeholder="Minimum 6 characters" data-i18n-placeholder="connPassPh" autocomplete="current-password">
         </label>
-        <button class="btn pri wide" type="submit" id="visAuthBtn">Enter Private Chat →</button>
+        <button class="btn pri wide" type="submit" id="visAuthBtn" data-i18n="connBtnLogin">Enter Private Chat →</button>
         <p class="form-msg" id="visAuthMsg"></p>
       </form>
     </div>
@@ -392,29 +426,29 @@
       <div class="thread-head">
         <div>
           <strong id="threadUserLabel">Member</strong>
-          <small id="threadStatus">Private live thread with Aftab Khan</small>
+          <small id="threadStatus" data-i18n="connSubStatus">Private live thread with Aftab Khan</small>
         </div>
         <div class="row" style="gap:6px">
           <button class="chip" id="refreshThreadBtn" type="button" title="Check Replies">↻</button>
-          <button class="chip" id="visitorLogoutBtn" type="button">Sign Out</button>
+          <button class="chip" id="visitorLogoutBtn" type="button" data-i18n="connSignOut">Sign Out</button>
         </div>
       </div>
 
       <div class="chat" id="supportChat"></div>
 
       <form class="send" id="supportForm">
-        <input id="supportIn" placeholder="Write your message to Aftab…" required autocomplete="off" aria-label="Message Aftab">
+        <input id="supportIn" placeholder="Write your message to Aftab…" data-i18n-placeholder="connMsgPh" required autocomplete="off" aria-label="Message Aftab">
         <button type="submit" aria-label="Send message">↑</button>
       </form>
     </div>
   </section>
 
-  <!-- 07. ABOUT AFTAB (UPGRADED PORTRAIT & BIOGRAPHY) -->
+  <!-- 07. ABOUT AFTAB (UPGRADED PORTRAIT, 5-CHAPTER STORY, CREDENTIALS & SHAYARI) -->
   <section class="view" id="about">
     <div class="page-head">
       <div>
-        <span class="kicker">06 / THE MIND BEHIND THE ARCHIVE</span>
-        <h2 class="pg">About Aftab Khan</h2>
+        <span class="kicker" data-i18n="aboutKicker">06 / THE MIND BEHIND THE ARCHIVE</span>
+        <h2 class="pg" data-i18n="aboutTitle">About Aftab Khan</h2>
       </div>
     </div>
 
@@ -431,39 +465,39 @@
               </div>
             </div>
           </div>
-          <span class="mono muted-tag">INDEPENDENT THINKER · ENDLESS STUDENT</span>
+          <span class="mono muted-tag" data-i18n="aboutPortraitTag">INDEPENDENT THINKER · ENDLESS STUDENT</span>
         </div>
 
         <div class="about-body">
-          <span class="kicker" style="margin-bottom:8px">BIOGRAPHY &amp; CREED</span>
-          <h3>“I break things to make them stronger.”</h3>
-          <p>
+          <span class="kicker" style="margin-bottom:8px" data-i18n="aboutBioKicker">BIOGRAPHY &amp; CREED</span>
+          <h3 data-i18n="aboutBioTitle">“I break things to make them stronger.”</h3>
+          <p data-i18n-html="aboutBioP1">
             Main <strong>Aftab Khan</strong> hoon — ek independent thinker, skeptical observer aur endless student.
             Mera technical safar <strong>cybersecurity, Linux, Android aur malware analysis</strong> se shuru hua,
             jahan maine systems ko tod kar unke andar ka asli mechanism samajhna seekha.
           </p>
-          <p>
+          <p data-i18n-html="aboutBioP2">
             Wahi first-principles curiosity mujhe <strong>agnosticism, existential philosophy, quantum physics, cosmology aur human neuroscience</strong>
             tak le aayi. Main established beliefs ko bina sawaal kiye accept nahi karta — chahe woh technology ho, society ho ya Ishwar ka vichaar.
           </p>
-          <p class="creed-line">
+          <p class="creed-line" data-i18n-html="aboutCreedHtml">
             <em>“I break things to make them stronger. Break. Learn. Rebuild.”</em><br>
             <strong>“Security gets attention. Depth earns trust.”</strong>
           </p>
 
           <div class="row" style="margin-top:18px">
-            <a class="btn pri" href="https://aftabkhanldh.github.io/aftab-khan/" target="_blank" rel="noreferrer">Portfolio ↗</a>
-            <a class="btn" href="https://github.com/aftabkhanldh" target="_blank" rel="noreferrer">GitHub ↗</a>
-            <a class="btn" href="https://www.instagram.com/aftab.khan.in/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            <a class="btn" href="mailto:help.24x7.ak@gmail.com">Email ↗</a>
+            <a class="btn pri" href="https://aftabkhanldh.github.io/aftab-khan/" target="_blank" rel="noreferrer" data-i18n="aboutPortfolio">Portfolio ↗</a>
+            <a class="btn" href="https://github.com/aftabkhanldh" target="_blank" rel="noreferrer" data-i18n="aboutGithub">GitHub ↗</a>
+            <a class="btn" href="https://www.instagram.com/aftab.khan.in/" target="_blank" rel="noreferrer" data-i18n="aboutInstagram">Instagram ↗</a>
+            <a class="btn" href="mailto:help.24x7.ak@gmail.com" data-i18n="aboutEmail">Email ↗</a>
           </div>
         </div>
       </div>
 
       <!-- A. Verified Identity & Credentials Strip -->
       <div class="about-creds-wrap">
-        <span class="kicker" style="margin-bottom:10px">VERIFIED IDENTITY &amp; CREDENTIALS</span>
-        <div class="about-creds">
+        <span class="kicker" style="margin-bottom:10px" data-i18n="aboutCredsKicker">VERIFIED IDENTITY &amp; CREDENTIALS</span>
+        <div class="about-creds" id="aboutCreds">
           <span class="cred-pill about-reactive">BSc Computer Science</span>
           <span class="cred-pill about-reactive">INTJ · Architect</span>
           <span class="cred-pill about-reactive">136 IQ</span>
@@ -475,12 +509,12 @@
       </div>
     </div>
 
-    <!-- B. The Unscripted Path / Ek Akela Safar — Living Scroll-Timeline Story -->
+    <!-- B. The Unscripted Path / Ek Akela Safar — 5 Living Scroll-Timeline Chapters -->
     <div class="about-story-wrap" id="aboutStory">
       <div class="section-head" style="margin-top:26px">
         <div>
-          <span class="kicker">THE UNSCRIPTED PATH · EK AKELA SAFAR</span>
-          <h3 class="sh" style="margin-top:4px">Three Chapters of Solitude &amp; Clarity</h3>
+          <span class="kicker" data-i18n="aboutStoryKicker">THE UNSCRIPTED PATH · EK AKELA SAFAR</span>
+          <h3 class="sh" style="margin-top:4px" data-i18n="aboutStoryTitle">Five Chapters of Loss, Solitude &amp; Clarity</h3>
         </div>
       </div>
 
@@ -488,54 +522,7 @@
         <div class="story-rail" aria-hidden="true">
           <div class="story-rail-fill" id="storyRailFill"></div>
         </div>
-
-        <article class="story-chapter" data-chapter="1">
-          <span class="story-node" aria-hidden="true">✦</span>
-          <div class="card story-card about-reactive">
-            <span class="kicker">CHAPTER I · THE FOUNDATION</span>
-            <h4>From 27 Paara to First-Principles Inquiry</h4>
-            <p>
-              Main un logon mein se nahi hoon jinhone bina padhe ya na-samjhi mein rivayaton par sawaal uthaye.
-              Maine apni zindagi ke shuruati daur mein <strong>27 Paara Quran-e-Paak hifz</strong> kiya aur
-              <strong>Urdu Fokania</strong> ki sanad haasil ki — aur usi ke saath <strong>BSc Computer Science</strong>,
-              <strong>Penetration Testing</strong> aur <strong>Malware Analysis</strong> mein systems ko andar se decode karna seekha.
-            </p>
-            <p class="story-whisper">
-              <span class="story-highlight" tabindex="0">“Sawaal jahalat se nahi, gehri parakh aur imaandaari se paida hota hai — jab insaan udhaar li gayi script ke bajaye khud sach tolna shuru karta hai.”</span>
-            </p>
-          </div>
-        </article>
-
-        <article class="story-chapter" data-chapter="2">
-          <span class="story-node" aria-hidden="true">✦</span>
-          <div class="card story-card about-reactive">
-            <span class="kicker">CHAPTER II · CHOSEN SOLITUDE</span>
-            <h4>The Pattern-Reading Introvert &amp; Chosen Solitude</h4>
-            <p>
-              Main ek introvert hoon jiska dimaag fitrati taur par chhupe hue patterns padhta hai — chahe woh kisi binary file ka code ho,
-              kisi samajik belief system ki architecture ho, ya insaani rawaiye ke peeche chhupi psychology.
-            </p>
-            <p>
-              Maine yeh poora safar bilkul akela tay kiya hai — na kisi parivaar ka sahara, na maa ki chhaon, aur na hi ek aisa shakhs jo sach mein mere saath khada ho.
-              Lekin mere kamre ki woh khamoshi kabhi haar nahi bani; <span class="story-highlight" tabindex="0">wahi tanhai ek aisi bhatthi ban gayi jismein darr jal gaya aur sirf clarity bachi.</span>
-            </p>
-          </div>
-        </article>
-
-        <article class="story-chapter" data-chapter="3">
-          <span class="story-node" aria-hidden="true">✦</span>
-          <div class="card story-card about-reactive">
-            <span class="kicker">CHAPTER III · THE ANCIENT RULE</span>
-            <h4>Echoes of Socrates &amp; Machiavelli</h4>
-            <p>
-              Jab aap bheed ki likhi hui script par chalne se inkaar kar dete ho, toh band kamre ki khamoshi bhi bahar ke logon ko khatakne lagti hai.
-              Galatfahmiyan, sargoshiyan aur bina poochhe banaye gaye kisse har us insaan ka pichha karte hain jo apni sharton par sochta hai.
-            </p>
-            <p class="story-whisper">
-              <span class="story-highlight" tabindex="0">Socrates se lekar Machiavelli tak, itihaas ek hi purana dastoor dohrata hai: duniya us akele dimaag ko kabhi chain se nahi rehne deti jo saaf dekh leta hai aur sawaal poochhne ki himmat rakhta hai.</span>
-            </p>
-          </div>
-        </article>
+        <div class="story-chapters-list" id="storyChapters"></div>
       </div>
     </div>
 
@@ -559,15 +546,15 @@
 
       <div class="shayari-head">
         <div>
-          <span class="kicker">ILLUMINATED MANUSCRIPT · KHAMOSHI AUR SACHAAI</span>
-          <h3 class="shayari-title">Khamoshi Aur Sachaai</h3>
+          <span class="kicker" data-i18n="shayariKicker">ILLUMINATED MANUSCRIPT · KHAMOSHI AUR SACHAAI</span>
+          <h3 class="shayari-title" data-i18n="shayariTitle">Khamoshi Aur Sachaai</h3>
         </div>
         <div class="shayari-controls">
           <div class="seg compact" id="shayariLangToggle" role="group" aria-label="Shayari Language">
             <button class="on" data-slang="hi" type="button">हिन्दी</button>
             <button data-slang="en" type="button">English</button>
           </div>
-          <button class="chip shayari-copy-btn" id="shayariCopyBtn" type="button" title="Copy Shayari" aria-label="Copy Shayari">Copy</button>
+          <button class="chip shayari-copy-btn" id="shayariCopyBtn" type="button" title="Copy Shayari" aria-label="Copy Shayari" data-i18n="shayariCopy">Copy Verse</button>
         </div>
       </div>
 
@@ -575,21 +562,21 @@
         <p class="shayari-line" tabindex="0">कमरे की ख़ामोशी में भी लोगों को मेरी आहट चुभती रही,</p>
         <p class="shayari-line" tabindex="0">मैं भीड़ से अलग क्या चला, हर ज़ुबान पर मेरी कहानी बदलती रही।</p>
         <p class="shayari-line" tabindex="0">सत्ताईस पारों की तिलावत से लेकर ब्रह्मांड के सवालों तक,</p>
-        <p class="shayari-line" tabindex="0">न कोई साया, न कोई अपना साथ था — बस एक ज़िंदा दिमाग़ और सच्चाई की आग जलती रही।</p>
+        <p class="shayari-line" tabindex="0">हर रिश्ता ज़रूरत का सौदा लगा — बस एक माँ थी, जो मौत के मुँह से मुझे खींच लाई।</p>
         <p class="shayari-line" tabindex="0">मैकियावेली हो या सुकरात, इस दुनिया का दस्तूर पुराना है —</p>
         <p class="shayari-line" tabindex="0">जो पैटर्न पढ़ ले और सवाल उठा दे, उसे ज़माना कभी चैन से जीने नहीं देता।</p>
       </div>
 
       <div class="shayari-foot">
         <span class="mono">— AFTAB KHAN</span>
-        <span class="mono shayari-tap-hint">Tap or hover any line to illuminate ✦</span>
+        <span class="mono shayari-tap-hint" data-i18n="shayariHint">Tap or hover any line to illuminate ✦</span>
       </div>
     </div>
 
     <div class="card legacy-card about-reactive">
-      <span class="kicker">DIGITAL LEGACY CHARTER</span>
-      <h3 style="margin:6px 0 10px">Built to outlive its creator.</h3>
-      <p class="lead" style="margin-bottom:0">
+      <span class="kicker" data-i18n="aboutLegacyKicker">DIGITAL LEGACY CHARTER</span>
+      <h3 style="margin:6px 0 10px" data-i18n="aboutLegacyTitle">Built to outlive its creator.</h3>
+      <p class="lead" style="margin-bottom:0" data-i18n="aboutLegacyBody">
         Yeh archive kisi temporary algorithm ya social-media feed ke liye nahi bana. Har essay permanent structure,
         author attribution, date history aur exportable format mein preserve hota hai —
         taaki aane wale dashakon mein bhi jo log zindagi, vigyaan aur astitva ko samajhna chahein, woh yahan se seekh sakein.
@@ -652,13 +639,13 @@
       <h3 id="lbTitle"></h3>
       <p id="lbDesc"></p>
       <div class="lb-fact-box" id="lbFactWrap" hidden>
-        <span class="lb-fact-label">✦ UNIVERSAL FACT</span>
+        <span class="lb-fact-label" data-i18n="lbFactLabel">✦ UNIVERSAL FACT</span>
         <p id="lbFact"></p>
       </div>
       <p class="lb-credit" id="lbCredit"></p>
       <div class="lb-foot-row">
         <span class="mono lb-file" id="lbFile"></span>
-        <span class="mono lb-hint-keys">← / → or Swipe</span>
+        <span class="mono lb-hint-keys" data-i18n="lbSwipeHint">← / → or Swipe</span>
       </div>
     </div>
   </div>
@@ -672,6 +659,7 @@
 <script src="js/data.js"></script>
 <script src="js/supabase-client.js"></script>
 <script src="js/visuals.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
   <script>
   (() => {

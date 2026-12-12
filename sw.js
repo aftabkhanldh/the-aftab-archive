@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aftab-archive-v8';
+const CACHE_NAME = 'aftab-archive-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   './js/data.js',
   './js/supabase-client.js',
   './js/visuals.js',
+  './js/i18n.js',
   './js/app.js'
 ];
 

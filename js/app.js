@@ -23,6 +23,7 @@
   const CFG = window.ARCHIVE_CONFIG;
   const DB = window.ArchiveBackend;
   const VIS = window.ArchiveVisuals;
+  const I18N = window.ArchiveI18n;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function mergeUnique(primary, secondary) {
@@ -123,7 +124,7 @@
     gBtn.onclick = () => {
       const nowRunning = VIS.toggleGalaxy();
       syncGBtn();
-      showToast(nowRunning ? 'Live Universe chalu ✦' : 'Galaxy band (battery bachegi)');
+      showToast(nowRunning ? I18N.t('toastGalaxyOn') : I18N.t('toastGalaxyOff'));
     };
   }
 
@@ -136,29 +137,34 @@
   }
 
   /* ===============================================================
-     2. SPA ROUTER (DESKTOP TOP NAV + MOBILE APP BOTTOM TABS)
+     2. SPA ROUTER & BILINGUAL (EN / HI) NAVIGATION
      =============================================================== */
-  const NAV_ITEMS = [
-    ['home', '⌂', 'Home'],
-    ['library', '❖', 'Library'],
-    ['gallery', '✦', 'Gallery'],
-    ['voice', '♫', 'Voice'],
-    ['ai', '✳', 'Aftab AI'],
-    ['connect', '✉', 'Connect']
-  ];
+  let activeRoute = 'home';
 
-  $('#tabs').innerHTML = NAV_ITEMS.map(v =>
-    `<button type="button" data-go="${v[0]}"><span>${v[1]}</span>${v[2]}</button>`
-  ).join('');
+  function renderNav() {
+    const NAV_ITEMS = [
+      ['home', '⌂', I18N.t('navHome')],
+      ['library', '❖', I18N.t('navLibrary')],
+      ['gallery', '✦', I18N.t('navGallery')],
+      ['voice', '♫', I18N.t('navVoice')],
+      ['ai', '✳', I18N.t('navAi')],
+      ['connect', '✉', I18N.t('navConnect')]
+    ];
 
-  $('#deskNav').innerHTML = NAV_ITEMS.map(v =>
-    `<button type="button" data-go="${v[0]}">${v[2]}</button>`
-  ).join('');
+    $('#tabs').innerHTML = NAV_ITEMS.map(v =>
+      `<button type="button" data-go="${v[0]}" class="${activeRoute === v[0] ? 'on' : ''}"><span>${v[1]}</span>${esc(v[2])}</button>`
+    ).join('');
+
+    $('#deskNav').innerHTML = NAV_ITEMS.map(v =>
+      `<button type="button" data-go="${v[0]}" class="${activeRoute === v[0] ? 'on' : ''}">${esc(v[2])}</button>`
+    ).join('');
+  }
 
   let galleryInitialized = false;
 
   function go(id) {
     if (!document.getElementById(id)) id = 'home';
+    activeRoute = id;
     $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
     $$('[data-go]').forEach(b => {
       if (b.closest('.tabs, .desk')) b.classList.toggle('on', b.dataset.go === id);
@@ -186,13 +192,19 @@
 
   /* Hero Rotating Questions */
   let qIndex = 0;
+  function syncHeroQuestion() {
+    const el = $('#heroQuestion');
+    const qs = I18N.getHeroQuestions();
+    if (el && qs.length) el.textContent = qs[qIndex % qs.length];
+  }
   setInterval(() => {
     const el = $('#heroQuestion');
-    if (!el) return;
+    const qs = I18N.getHeroQuestions();
+    if (!el || !qs.length) return;
     el.style.opacity = 0;
     setTimeout(() => {
-      qIndex = (qIndex + 1) % DATA.heroQuestions.length;
-      el.textContent = DATA.heroQuestions[qIndex];
+      qIndex = (qIndex + 1) % qs.length;
+      el.textContent = qs[qIndex];
       el.style.opacity = 1;
     }, 420);
   }, 4200);
@@ -216,8 +228,8 @@
     return `
       <button type="button" class="item reveal-card" data-open-essay="${esc(e.id)}">
         <div class="item-top">
-          <span class="tag">${esc(e.category)}</span>
-          <span class="badge">${esc(e.status)}</span>
+          <span class="tag">${esc(I18N.mapCategory(e.category))}</span>
+          <span class="badge">${esc(I18N.mapStatus(e.status))}</span>
         </div>
         <h3>${esc(e.title)}</h3>
         <p>${esc(e.description)}</p>
@@ -233,8 +245,8 @@
             <div class="essay-progress-bar" style="width:${pct}%"></div>
           </div>
           ${prog.completed
-            ? '<span class="essay-done-badge">Completed ✓</span>'
-            : `<span class="essay-progress-label">${pct > 0 ? `${pct}% read` : '0%'}</span>`}
+            ? `<span class="essay-done-badge">${esc(I18N.t('completedBadge'))}</span>`
+            : `<span class="essay-progress-label">${pct > 0 ? `${pct}${esc(I18N.t('readSuffix'))}` : '0%'}</span>`}
         </div>
       </button>
     `;
@@ -242,7 +254,7 @@
 
   function renderHome() {
     $('#homeCats').innerHTML = DATA.categories
-      .map(c => chipHTML(c, false, `data-home-cat="${esc(c)}"`))
+      .map(c => chipHTML(I18N.mapCategory(c), false, `data-home-cat="${esc(c)}"`))
       .join('');
     const universal = essays.filter(e => e.universal).slice(0, 4);
     const homeBox = $('#homeUniversal');
@@ -254,10 +266,10 @@
 
   function renderLibrary() {
     $('#cats').innerHTML = ['All', ...DATA.categories]
-      .map(c => chipHTML(c, c === activeCat, `data-cat="${esc(c)}"`))
+      .map(c => chipHTML(I18N.mapCategory(c), c === activeCat, `data-cat="${esc(c)}"`))
       .join('');
     $('#stats').innerHTML = ['All', ...DATA.statuses]
-      .map(s => chipHTML(s, s === activeStatus, `data-st="${esc(s)}"`))
+      .map(s => chipHTML(I18N.mapStatus(s), s === activeStatus, `data-st="${esc(s)}"`))
       .join('');
 
     const q = searchQuery.trim().toLowerCase();
@@ -277,13 +289,13 @@
       $('#libList').before(sumEl);
     }
     sumEl.textContent = filtered.length === essays.length
-      ? `${essays.length} Essays in Archive`
-      : `Showing ${filtered.length} of ${essays.length} Essays`;
+      ? I18N.t('summaryAll', { n: essays.length })
+      : I18N.t('summaryFiltered', { m: filtered.length, n: essays.length });
 
     const libBox = $('#libList');
     libBox.innerHTML = filtered.length
       ? filtered.map(essayCardHTML).join('')
-      : '<p class="lead">Is filter ya search se koi essay nahi mila. Filter reset karke dekho.</p>';
+      : `<p class="lead">${esc(I18N.t('noEssaysFound'))}</p>`;
     observeReveals(libBox);
   }
 
@@ -295,7 +307,7 @@
           <h3 style="margin-top:6px">${esc(b.title)}</h3>
           <div class="book-author">by ${esc(b.author)}</div>
         </div>
-        <p class="book-note">${esc(b.note)}</p>
+        <p class="book-note">${esc(I18N.getBookNote(b))}</p>
       </article>
     `).join('');
     observeReveals($('#booksGrid'));
@@ -307,7 +319,7 @@
     const savedBox = $('#savedList');
     savedBox.innerHTML = list.length
       ? list.map(essayCardHTML).join('')
-      : '<p class="lead">Abhi koi essay bookmark nahi hai. Reading Room mein ☆ dabakar save karo.</p>';
+      : `<p class="lead">${esc(I18N.t('savedEmpty'))}</p>`;
     observeReveals(savedBox);
   }
 
@@ -420,7 +432,9 @@
   }
 
   function updateReaderMeta() {
-    $('#rLabel').textContent = scrollMode ? 'Scroll Mode' : `Page ${pageIdx + 1} / ${pages.length}`;
+    $('#rLabel').textContent = scrollMode
+      ? I18N.t('scrollMode')
+      : I18N.t('pageLabel', { p: pageIdx + 1, t: pages.length });
     const pct = scrollMode
       ? Math.max(10, Math.round(((pg.scrollTop + pg.clientHeight) / Math.max(1, pg.scrollHeight)) * 100))
       : Math.round(((pageIdx + 1) / Math.max(1, pages.length)) * 100);
@@ -550,7 +564,7 @@
     store.set('saved_ids', saved);
     updateBookmarkBtn();
     renderSaved();
-    showToast(saved.includes(curEssay.id) ? 'Saved to Bookmarks ★' : 'Removed from Bookmarks');
+    showToast(saved.includes(curEssay.id) ? I18N.t('toastBmSaved') : I18N.t('toastBmRemoved'));
   };
 
   let resizeTimer = 0;
@@ -593,7 +607,7 @@
   function renderGallery() {
     const gCats = ['All', ...new Set(galleryItems.map(g => g.category))];
     $('#galleryFilters').innerHTML = gCats
-      .map(c => chipHTML(c, c === galleryCat, `data-gcat="${esc(c)}"`))
+      .map(c => chipHTML(I18N.mapGalleryCategory(c), c === galleryCat, `data-gcat="${esc(c)}"`))
       .join('');
 
     const q = galleryQ.trim().toLowerCase();
@@ -605,7 +619,8 @@
     const items = currentFilteredGallery;
     const visibleItems = items.slice(0, galleryVisibleCount);
 
-    $('#galleryCount').textContent = `${items.length} Artifacts`;
+    $('#galleryCount').textContent = I18N.t('galArtifacts', { n: items.length });
+    const factLbl = I18N.t('cardFactLabel');
     const grid = $('#galleryGrid');
     grid.innerHTML = visibleItems.length ? visibleItems.map(g => `
       <article class="gallery-card" data-open-gal="${esc(g.id)}">
@@ -613,13 +628,13 @@
           <canvas></canvas>
         </div>
         <div class="gallery-info">
-          <span class="kicker">${esc(g.category)}</span>
+          <span class="kicker">${esc(I18N.mapGalleryCategory(g.category))}</span>
           <h3>${esc(g.title)}</h3>
           <p>${esc(g.desc)}</p>
-          ${g.fact ? `<div class="gallery-fact"><strong>FACT:</strong> ${esc(g.fact)}</div>` : ''}
+          ${g.fact ? `<div class="gallery-fact"><strong>${esc(factLbl)}</strong> ${esc(g.fact)}</div>` : ''}
         </div>
       </article>
-    `).join('') : '<p class="lead">Koi artifact match nahi hua. Filter badal kar dekho.</p>';
+    `).join('') : `<p class="lead">${esc(I18N.t('galNoMatch'))}</p>`;
 
     const moreWrap = $('#galleryMoreWrap');
     const moreBtn = $('#galleryMoreBtn');
@@ -627,7 +642,7 @@
       const remaining = items.length - visibleItems.length;
       moreWrap.hidden = remaining <= 0;
       if (remaining > 0) {
-        moreBtn.textContent = `Load More Artifacts (${remaining} remaining) ↓`;
+        moreBtn.textContent = I18N.t('galLoadMore', { r: remaining });
       }
     }
 
@@ -701,7 +716,7 @@
     $('#lbPrev').disabled = lbIndex <= 0;
     $('#lbNext').disabled = lbIndex >= list.length - 1;
 
-    $('#lbCat').textContent = item.category;
+    $('#lbCat').textContent = I18N.mapGalleryCategory(item.category);
     $('#lbTitle').textContent = item.title;
     $('#lbDesc').textContent = item.desc;
 
@@ -717,7 +732,7 @@
     }
 
     $('#lbCredit').textContent = item.credit || '';
-    $('#lbFile').textContent = item.remoteUrl ? 'Archive Cloud Visual' : `assets/gallery/${item.file}`;
+    $('#lbFile').textContent = item.remoteUrl ? I18N.t('lbCloudVisual') : `assets/gallery/${item.file}`;
   }
 
   function openLightbox(item) {
@@ -898,25 +913,29 @@
      =============================================================== */
   let aiMode = 'k';
 
-  $('#aiSuggestions').innerHTML = DATA.aiSuggestions
-    .map(s => chipHTML(s, false, 'data-ai-sugg="1"'))
-    .join('');
+  function renderAiUi() {
+    $('#aiSuggestions').innerHTML = I18N.getAiSuggestions()
+      .map(s => chipHTML(s, false, 'data-ai-sugg="1"'))
+      .join('');
+
+    $('#aiModeNote').innerHTML = aiMode === 'k'
+      ? I18N.t('aiModeNoteK')
+      : I18N.t('aiModeNoteA');
+
+    const strip = $('#aiActiveStrip');
+    if (strip) {
+      strip.innerHTML = aiMode === 'k'
+        ? `<span class="ai-mode-pill knowledge">${I18N.t('aiStripK')}</span><span class="mono ai-mode-scope">${esc(I18N.t('aiStripScopeK'))}</span>`
+        : `<span class="ai-mode-pill archive">${I18N.t('aiStripA')}</span><span class="mono ai-mode-scope">${esc(I18N.t('aiStripScopeA'))}</span>`;
+    }
+  }
 
   $('#aiModes').onclick = e => {
     const m = e.target.dataset.m;
     if (!m) return;
     aiMode = m;
     $$('#aiModes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-    $('#aiModeNote').innerHTML = m === 'k'
-      ? '<strong>Explore Knowledge:</strong> Science, philosophy, cosmology aur universal questions — Aftab ke documented notes se clearly alag rakh kar.'
-      : '<strong>Explore Aftab\'s Mind:</strong> Sirf Aftab ke documented essays aur recordings se jawab, exact clickable sources ke saath.';
-
-    const strip = $('#aiActiveStrip');
-    if (strip) {
-      strip.innerHTML = m === 'k'
-        ? '<span class="ai-mode-pill knowledge"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE KNOWLEDGE</span><span class="mono ai-mode-scope">General Science · Cosmology · Philosophy</span>'
-        : '<span class="ai-mode-pill archive"><span class="pulse-dot"></span> ACTIVE LAYER · EXPLORE AFTAB\'S MIND</span><span class="mono ai-mode-scope">Aftab\'s Documented Archive Notes</span>';
-    }
+    renderAiUi();
   };
 
   function appendAIBubble(html, who) {
@@ -1022,8 +1041,8 @@
     }
 
     const layerTag = modeAtAsk === 'a'
-      ? '<span class="ai-layer-tag archive">AFTAB\'S MIND · DOCUMENTED ARCHIVE</span><br>'
-      : '<span class="ai-layer-tag">EXPLORE KNOWLEDGE · SCIENCE &amp; PHILOSOPHY</span><br>';
+      ? `<span class="ai-layer-tag archive">${esc(I18N.t('aiLayerA'))}</span><br>`
+      : `<span class="ai-layer-tag">${esc(I18N.t('aiLayerK'))}</span><br>`;
 
     loader.innerHTML = layerTag + answer;
     $('#chatBox').scrollTop = $('#chatBox').scrollHeight;
@@ -1053,7 +1072,7 @@
     $$('#visAuthTabs button').forEach(b => b.classList.toggle('on', b.dataset.vauth === mode));
     $('#visNameWrap').hidden = mode !== 'signup';
     $('#visName').required = mode === 'signup';
-    $('#visAuthBtn').textContent = mode === 'signup' ? 'Create Account & Start Chat →' : 'Sign In to Private Chat →';
+    $('#visAuthBtn').textContent = mode === 'signup' ? I18N.t('connBtnSignup') : I18N.t('connBtnLogin');
     $('#visAuthMsg').textContent = '';
   };
 
@@ -1163,7 +1182,7 @@
 
   $('#refreshThreadBtn').onclick = () => {
     renderConnectUI();
-    showToast('Chat synced ✓');
+    showToast(I18N.t('toastChatSynced'));
   };
 
   $('#supportForm').onsubmit = async e => {
@@ -1209,41 +1228,26 @@
   };
 
   /* ===============================================================
-     9. ABOUT AK — LIVING SCROLL TIMELINE, SPOTLIGHT & SHAYARI
+     9. ABOUT AK — 5-CHAPTER LIVING TIMELINE, SPOTLIGHT & SHAYARI
      =============================================================== */
   let syncAboutView = () => {};
+  let renderAboutData = () => {};
 
   function initAboutExperience() {
     const aboutEl = $('#about');
     if (!aboutEl) return;
 
-    const SHAYARI_TEXT = {
-      hi: [
-        'कमरे की ख़ामोशी में भी लोगों को मेरी आहट चुभती रही,',
-        'मैं भीड़ से अलग क्या चला, हर ज़ुबान पर मेरी कहानी बदलती रही।',
-        'सत्ताईस पारों की तिलावत से लेकर ब्रह्मांड के सवालों तक,',
-        'न कोई साया, न कोई अपना साथ था — बस एक ज़िंदा दिमाग़ और सच्चाई की आग जलती रही।',
-        'मैकियावेली हो या सुकरात, इस दुनिया का दस्तूर पुराना है —',
-        'जो पैटर्न पढ़ ले और सवाल उठा दे, उसे ज़माना कभी चैन से जीने नहीं देता।'
-      ],
-      en: [
-        'Even behind closed doors, my silence unsettled the crowd;',
-        'I only stepped off their script, yet every tongue rewrote my name.',
-        'From twenty-seven chapters of memorized scripture to the edge of the cosmos,',
-        'With no family anchor and no borrowed warmth — only a mind that reads every pattern and refuses to lie.',
-        'From Socrates to Machiavelli, history keeps one ancient rule:',
-        'The world never forgives the solitary mind that sees too clearly and dares to question.'
-      ]
-    };
-
-    let shayariLang = 'hi';
+    let shayariLang = I18N.getLang() === 'en' ? 'en' : 'hi';
     let pinnedLineIdx = -1;
+    const credsBox = $('#aboutCreds');
+    const chaptersBox = $('#storyChapters');
     const shayariBody = $('#shayariBody');
     const shayariCard = $('#shayariCard');
     const langWrap = $('#shayariLangToggle');
     const copyBtn = $('#shayariCopyBtn');
     const timeline = $('#storyTimeline');
     const railFill = $('#storyRailFill');
+    let aboutObs = null;
 
     function spawnSparks(x, y, count = 8) {
       if (reducedMotion) return;
@@ -1264,12 +1268,47 @@
 
     function renderShayariLines(lang) {
       if (!shayariBody) return;
-      shayariBody.setAttribute('lang', lang);
+      shayariLang = lang === 'en' ? 'en' : 'hi';
+      $$('#shayariLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.slang === shayariLang));
+      shayariBody.setAttribute('lang', shayariLang);
       shayariBody.classList.remove('has-focus');
       pinnedLineIdx = -1;
-      shayariBody.innerHTML = SHAYARI_TEXT[lang]
+      shayariBody.innerHTML = I18N.getShayari(shayariLang)
         .map(line => `<p class="shayari-line" tabindex="0">${esc(line)}</p>`)
         .join('');
+    }
+
+    function renderCredsAndChapters(preserveInView = false) {
+      if (credsBox) {
+        credsBox.innerHTML = I18N.getCredentials()
+          .map(c => `<span class="cred-pill about-reactive">${esc(c)}</span>`)
+          .join('');
+      }
+      if (chaptersBox) {
+        const wasVisible = preserveInView
+          ? [...chaptersBox.querySelectorAll('.story-chapter.in-view')].map(el => el.dataset.chapter)
+          : [];
+        chaptersBox.innerHTML = I18N.getChapters().map((ch, idx) => {
+          const num = String(idx + 1);
+          const cls = wasVisible.includes(num) || reducedMotion || !('IntersectionObserver' in window)
+            ? 'story-chapter in-view'
+            : 'story-chapter';
+          return `
+            <article class="${cls}" data-chapter="${num}">
+              <span class="story-node" aria-hidden="true">✦</span>
+              <div class="card story-card about-reactive">
+                <span class="kicker">${esc(ch.kicker)}</span>
+                <h4>${esc(ch.title)}</h4>
+                ${ch.paragraphs.map(p => `<p>${p}</p>`).join('')}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        if (aboutObs) {
+          chaptersBox.querySelectorAll('.story-chapter:not(.in-view)').forEach(el => aboutObs.observe(el));
+        }
+      }
     }
 
     if (langWrap && shayariBody) {
@@ -1278,8 +1317,6 @@
         if (!btn) return;
         const nextLang = btn.dataset.slang;
         if (nextLang === shayariLang) return;
-        shayariLang = nextLang;
-        $$('#shayariLangToggle button').forEach(b => b.classList.toggle('on', b.dataset.slang === nextLang));
         shayariBody.classList.add('shayari-switching');
         setTimeout(() => {
           renderShayariLines(nextLang);
@@ -1290,7 +1327,8 @@
 
     if (copyBtn) {
       copyBtn.onclick = async () => {
-        const text = `${SHAYARI_TEXT[shayariLang].join('\n')}\n\n— Aftab Khan`;
+        const lines = I18N.getShayari(shayariLang);
+        const text = `${lines.join('\n')}\n\n— Aftab Khan`;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
@@ -1304,7 +1342,7 @@
             document.execCommand('copy');
             ta.remove();
           }
-          showToast('Shayari copied ✦');
+          showToast(I18N.t('toastShayariCopied'));
         } catch (_) {
           showToast('Copy unavailable');
         }
@@ -1350,7 +1388,6 @@
       });
     }
 
-    // Highlighted poetic phrases burst sparks on tap/click
     aboutEl.addEventListener('click', e => {
       const hl = e.target.closest('.story-highlight');
       if (!hl) return;
@@ -1360,7 +1397,6 @@
       spawnSparks(sx, sy, 7);
     });
 
-    // Cursor & touch reactive golden spotlight (--mx, --my)
     function updateSpotlight(target, clientX, clientY) {
       const card = target.closest('.about-reactive');
       if (!card) return;
@@ -1386,12 +1422,8 @@
       }
     }, { passive: true });
 
-    // Scroll-reactive timeline thread & chapter/shayari reveals
-    const revealTargets = [...aboutEl.querySelectorAll('.story-chapter'), shayariCard].filter(Boolean);
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      revealTargets.forEach(el => el.classList.add('in-view'));
-    } else {
-      const aboutObs = new IntersectionObserver(entries => {
+    if (!reducedMotion && 'IntersectionObserver' in window) {
+      aboutObs = new IntersectionObserver(entries => {
         entries.forEach(en => {
           if (en.isIntersecting) {
             en.target.classList.add('in-view');
@@ -1399,8 +1431,13 @@
           }
         });
       }, { threshold: 0.14, rootMargin: '0px 0px -30px 0px' });
-      revealTargets.forEach(el => aboutObs.observe(el));
+      if (shayariCard) aboutObs.observe(shayariCard);
+    } else if (shayariCard) {
+      shayariCard.classList.add('in-view');
     }
+
+    renderCredsAndChapters(false);
+    renderShayariLines(shayariLang);
 
     let railRaf = 0;
     function updateStoryRail() {
@@ -1424,18 +1461,61 @@
     syncAboutView = () => {
       requestAnimationFrame(() => {
         updateStoryRail();
-        revealTargets.forEach(el => {
+        [...aboutEl.querySelectorAll('.story-chapter'), shayariCard].filter(Boolean).forEach(el => {
           const r = el.getBoundingClientRect();
           if (r.top < window.innerHeight * 0.92) el.classList.add('in-view');
         });
       });
+    };
+
+    renderAboutData = (syncShayari = false) => {
+      renderCredsAndChapters(true);
+      if (syncShayari) {
+        renderShayariLines(I18N.getLang() === 'hi' ? 'hi' : 'en');
+      }
+      if (aboutEl.classList.contains('on')) syncAboutView();
     };
   }
 
   initAboutExperience();
 
   /* ===============================================================
-     10. INITIAL RENDER & SUPABASE CLOUD HYDRATION
+     10. LANGUAGE SWITCHER (EN / हिं) & INITIAL RENDER
+     =============================================================== */
+  const langBtn = $('#langToggleBtn');
+  function syncLangBtn() {
+    if (!langBtn) return;
+    const active = I18N.getLang();
+    langBtn.querySelectorAll('[data-lang]').forEach(el => {
+      el.classList.toggle('on', el.dataset.lang === active);
+    });
+  }
+
+  function applyFullLanguage(syncShayari = true) {
+    I18N.applyDOM();
+    syncLangBtn();
+    renderNav();
+    syncHeroQuestion();
+    renderHome();
+    renderLibrary();
+    renderBooks();
+    renderSaved();
+    if (galleryInitialized) renderGallery();
+    renderVoiceEpisodes();
+    renderAiUi();
+    renderAboutData(syncShayari);
+  }
+
+  if (langBtn) {
+    langBtn.onclick = () => {
+      I18N.toggleLang();
+      applyFullLanguage(true);
+      showToast(I18N.t('toastLang'));
+    };
+  }
+
+  /* ===============================================================
+     11. SUPABASE CLOUD HYDRATION & INITIAL BOOT
      =============================================================== */
   async function hydrateFromCloud() {
     if (!DB.isConfigured()) return;
@@ -1459,9 +1539,7 @@
     }
   }
 
-  renderHome();
-  renderLibrary();
-  renderBooks();
+  applyFullLanguage(false);
   selectEpisode(episodes[0], false);
   go(location.hash.slice(1) || 'home');
 

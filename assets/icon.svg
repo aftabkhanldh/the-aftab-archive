@@ -1,38 +1,57 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="bg" cx="50%" cy="46%" r="68%">
-      <stop offset="0%" stop-color="#221710"/>
-      <stop offset="100%" stop-color="#0b0806"/>
+      <stop offset="0%" stop-color="#1b1009"/>
+      <stop offset="100%" stop-color="#070403"/>
     </radialGradient>
-    <radialGradient id="goldOrb" cx="34%" cy="28%" r="74%">
-      <stop offset="0%" stop-color="#f6cc94"/>
-      <stop offset="56%" stop-color="#c8743a"/>
-      <stop offset="100%" stop-color="#451e09"/>
+    <radialGradient id="medallion" cx="42%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#22140c"/>
+      <stop offset="58%" stop-color="#110905"/>
+      <stop offset="100%" stop-color="#070403"/>
     </radialGradient>
+    <linearGradient id="goldMetal" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#fff6df"/>
+      <stop offset="35%" stop-color="#f3c78e"/>
+      <stop offset="72%" stop-color="#c8743a"/>
+      <stop offset="100%" stop-color="#b8692e"/>
+    </linearGradient>
+    <linearGradient id="knowledgeRays" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#f3c78e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f3c78e" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
-  <!-- Deep Charcoal Rounded Base -->
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Deep Cosmic Obsidian Rounded Base -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
 
-  <!-- Subtle Cosmic Stars -->
-  <circle cx="94" cy="106" r="4.5" fill="#f1e9dc" opacity="0.8"/>
-  <circle cx="418" cy="118" r="3.5" fill="#e3ac72" opacity="0.85"/>
-  <circle cx="430" cy="396" r="4.5" fill="#f1e9dc" opacity="0.7"/>
-  <circle cx="88" cy="404" r="3.5" fill="#9ec5ff" opacity="0.75"/>
-  <circle cx="256" cy="46" r="3" fill="#f6cc94" opacity="0.9"/>
+  <!-- Astrolabe Double Orbital Rings -->
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#f3c78e" stroke-width="2" stroke-dasharray="6 14" opacity="0.46"/>
+  <circle cx="256" cy="256" r="202" fill="none" stroke="#c8743a" stroke-width="1.5" opacity="0.38"/>
 
-  <!-- Outer Dashed Orbital Ring -->
-  <circle cx="256" cy="256" r="210" fill="none" stroke="#e3ac72" stroke-width="2.5" stroke-dasharray="8 12" opacity="0.48"/>
+  <!-- Orbiting Star-Spark on Outer Rim -->
+  <circle cx="411" cy="101" r="10" fill="#f3c78e" opacity="0.28"/>
+  <circle cx="411" cy="101" r="4.5" fill="#fff6df"/>
 
-  <!-- Main Golden Emblem Circle -->
-  <circle cx="256" cy="256" r="176" fill="url(#goldOrb)" stroke="#f6cc94" stroke-opacity="0.55" stroke-width="4"/>
+  <!-- Inner Obsidian Medallion -->
+  <circle cx="256" cy="256" r="184" fill="url(#medallion)" stroke="url(#goldMetal)" stroke-width="3.5"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#f3c78e" stroke-width="1" opacity="0.22"/>
 
-  <!-- AK Monogram -->
-  <text x="256" y="274" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="144" letter-spacing="4" fill="#160c05">AK</text>
+  <!-- Upward Golden Knowledge Rays Behind Book -->
+  <path d="M256 328 L178 138 L334 138 Z" fill="url(#knowledgeRays)"/>
 
-  <!-- Open Book Base Underneath AK -->
-  <path d="M124 320 Q190 292 256 326 Q322 292 388 320 L374 374 Q314 344 256 374 Q198 344 138 374 Z" fill="#160c05"/>
-  <path d="M256 326 L256 374" stroke="#f6cc94" stroke-width="4" opacity="0.65"/>
-  <path d="M152 332 Q200 314 242 336" fill="none" stroke="#e3ac72" stroke-width="2.5" opacity="0.45"/>
-  <path d="M360 332 Q312 314 270 336" fill="none" stroke="#e3ac72" stroke-width="2.5" opacity="0.45"/>
+  <!-- Crowning 4-Point Celestial Diamond Star -->
+  <path d="M256 84 L264 104 L284 112 L264 120 L256 140 L248 120 L228 112 L248 104 Z" fill="url(#goldMetal)"/>
+
+  <!-- Architectural AK Monogram -->
+  <text x="256" y="274" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="136" letter-spacing="5" fill="#040201" opacity="0.7" transform="translate(0,4)">AK</text>
+  <text x="256" y="274" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="136" letter-spacing="5" fill="url(#goldMetal)">AK</text>
+
+  <!-- Sculpted Open Ancient Book -->
+  <path d="M126 322 Q191 294 256 328 Q321 294 386 322 L372 380 Q314 352 256 382 Q198 352 140 380 Z" fill="url(#goldMetal)" opacity="0.96"/>
+  <path d="M138 330 Q196 306 252 334 L252 374 Q198 348 148 372 Z" fill="#170d06" opacity="0.88"/>
+  <path d="M374 330 Q316 306 260 334 L260 374 Q314 348 364 372 Z" fill="#170d06" opacity="0.88"/>
+  <!-- Glowing Central Spine & Page Lines -->
+  <path d="M256 328 L256 382" stroke="#fff6df" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M160 342 Q204 326 240 344" fill="none" stroke="#f3c78e" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
+  <path d="M352 342 Q308 326 272 344" fill="none" stroke="#f3c78e" stroke-width="2.5" opacity="0.55" stroke-linecap="round"/>
 </svg>
